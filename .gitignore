@@ -1,0 +1,27 @@
+# ---- Secrets & local config (NEVER commit) ----
+.claude/settings.local.json
+.claude/settings.json
+*.token
+*.key
+.env
+.env.*
+
+# ---- Real vault data (this repo ships only the SYSTEM + empty scaffold) ----
+# Uncomment nothing here — instead, when you instantiate this template for your
+# own portfolio, decide whether your live vault is a separate private repo.
+# The seed files below ship intentionally empty; your live data replaces them
+# locally but should not be pushed back to this TEMPLATE repo.
+
+# ---- OS / editor cruft ----
+.DS_Store
+.obsidian/workspace*
+.obsidian/cache
+.trash/
+.backups/
+.tmp.*/
+*.swp
+.vscode/
+.zed/
+
+# ---- Scratch ----
+scratchpad/

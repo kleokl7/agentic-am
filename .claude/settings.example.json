@@ -1,0 +1,16 @@
+{
+  "_comment": "Copy this file to .claude/settings.local.json and fill in your own values. settings.local.json is gitignored — NEVER commit secrets (API tokens, keys). This example ships with NO secrets.",
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:forum.obsidian.md)",
+      "WebFetch(domain:obsidian-tasks-group.github.io)",
+      "Bash(grep *)",
+      "Bash(python3 -m json.tool)"
+    ]
+  },
+  "_mcp_note": "Connect the MCP servers you use (Slack, Google Calendar, a meeting recorder such as Fathom, Google Drive) via `claude mcp` or your client's connector settings, then add their read tools here, e.g. mcp__<server>__slack_read_channel. See SETUP.md.",
+  "spinnerTipsEnabled": true
+}
