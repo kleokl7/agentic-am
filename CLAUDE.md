@@ -321,6 +321,18 @@ After checks pass → run workflow → append one-line `/Log.md` entry per §3 p
 | `lint vault` | Health-check pass. **Full check list + output contract → `System/Schemas.md` "Lint vault".** Writes `/Vault hygiene.md`. Soft assertions = protocol-incomplete. |
 | `review schema` | Quarterly, mechanical. Scans `/Log.md` 90d for protocol-incompletes + firing rates; identifies uncodified patterns / dead rules / contradictions; proposes Schema Updates block citing `/Log.md` dates as evidence. |
 
+### Ad-hoc asks (no matching trigger)
+
+Any request that matches no trigger row — draft a message, summarize a client's state, answer a question, help complete a task. Default: **chat-only, minimal reads, no ceremony.**
+
+- **Client-scoped read (default):** the client's `System/ClientRoster.md` row → `/[Client]/Deliverables/Deliverables.md` (incl. `## Health`) → `/Companies/[Client].md` + relevant `/People/` pages → the client's `## section` in `/Tasks.md` → the 2–3 most recent meeting notes. Resolve aliases (§5); resolve conflicts by precedence (§9a). **No fanout, no Slack sweep** — read a single channel by ID from `System/Surfaces.md` only if the ask genuinely needs live comms state.
+- **Non-client asks:** start at the §13 canonical home for the fact-type; don't search wide when one home answers it.
+- **No writes by default:** no Log entry, no proposals, no done-sweep, no Index refresh.
+- **If the ask produces writes**, normal gates apply: task changes direct-write per §3/§5 (+ "Tasks written/changed" chat summary); entity/Deliverables changes via §6 proposal blocks; then a one-line `/Log.md` entry + run-commit. Personal boundary + write-time wiki-link validation always hold.
+- **Intelligence noticed in passing** (a 🔎-grade signal, a stale loop): flag it in chat; it routes to the next report — don't write it anywhere mid-ask.
+
+*(Rationale: ad-hoc asks otherwise force inference from report-centric protocols, spending context on ceremony the ask doesn't need. This pins the cheap path; the read-list mirrors `prep [client]` minus calendar — one mental model.)*
+
 ## 12. Maintenance
 
 Update this file when: new client added/archived, your role on a client changes, a key contact swaps, folder convention changes, task-format / tag conventions shift. Claude flags structural drift and prompts before updating.
