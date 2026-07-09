@@ -1,4 +1,4 @@
-# Lunar Notes — Claude Instructions
+# Notes — Claude Instructions
 
 > **This is a template.** It is the generalized version of an account-manager operating system built on Obsidian + Claude. Every place you see `[YOUR NAME]`, `[Client]`, `[co-lead]`, `[leadership]`, or a fake ID (`C0XXXXXXXXX`), fill it in for your own portfolio. The worked examples use a fictional client, **Acme Protocol** (and **Nova** for cross-client cases), and fictional teammates (**Sam** = leadership, **Alex** = co-lead, **Dana** = a client contact). Replace them. See `SETUP.md` for the step-by-step. Nothing here is real client data.
 
