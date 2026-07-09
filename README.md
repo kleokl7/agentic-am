@@ -1,4 +1,4 @@
-# Lunar Notes System
+# Notes System
 
 A replicable **account-manager / project-manager operating system** built on [Obsidian](https://obsidian.md) + [Claude Code](https://claude.com/claude-code). It turns a plain Markdown vault into a second brain that maintains your task board, sweeps every client surface (Slack, calendar, meeting transcripts, inbox), writes a coaching-grade daily/weekly brief, and keeps an entity graph of your people and companies current.
 
