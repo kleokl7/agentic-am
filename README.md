@@ -4,7 +4,7 @@ A replicable **account-manager / project-manager operating system** built on [Ob
 
 This repo is a **clone-and-go template**. It ships with the full system logic and an empty scaffold, plus one fictional worked example (client **Acme Protocol**). Fill in your own portfolio and you're running. Nothing here is real client data.
 
-> Built at Lunar Strategy. Originally one AM's personal setup; generalized so anyone on the team can run it for their own book of business.
+> Originally one AM's personal setup; generalized so anyone on the team can run it for their own book of business.
 
 ## What it does
 
