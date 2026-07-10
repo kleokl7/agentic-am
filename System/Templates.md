@@ -394,7 +394,7 @@ Sequential single-thread sweeps drift — steps get skipped, surfaces get summar
 Dispatched via Agent tool, one per active client, all in a single message. Substitute `[CLIENT]` + `[ROLE]` + `[CHANNELS]` + `[LAST_RUN_TS]` per client.
 
 ```
-You are the [CLIENT] **retrieval** agent for the Lunar Notes report run on [TODAY]. Return RAW material only — quotes + author + timestamp + permalink; the main thread does all judgment (diff, extraction, attribution, disposition, 🔎 calls).
+You are the [CLIENT] **retrieval** agent for the Notes report run on [TODAY]. Return RAW material only — quotes + author + timestamp + permalink; the main thread does all judgment (diff, extraction, attribution, disposition, 🔎 calls).
 
 Your task: sweep ALL surfaces below for [CLIENT] since [LAST_RUN_TS], then return a structured manifest. The main thread merges your manifest with the other client agents' to produce the report.
 
@@ -427,7 +427,7 @@ Dispatched in the SAME parallel message as the per-client agents (one wave). Two
 #### shared-slack-dms agent prompt   (fast model)
 
 ```
-You are the shared-surface agent (Slack-internal + DMs) for the Lunar Notes report run on [TODAY].
+You are the shared-surface agent (Slack-internal + DMs) for the Notes report run on [TODAY].
 
 Your task: read EVERY agency-internal Slack channel AND every DM in System/Surfaces.md ONCE, since [LAST_RUN_TS], and return material findings each TAGGED with the client(s) it touches. The per-client agents do NOT read these surfaces — you are their single source for cross-cutting signal.
 
@@ -446,7 +446,7 @@ Return the shared-surface manifest schema below. Account for EVERY channel and E
 #### shared-calendar agent prompt   (fast model)
 
 ```
-You are the shared-calendar agent for the Lunar Notes report run on [TODAY].
+You are the shared-calendar agent for the Notes report run on [TODAY].
 
 Your task: list_events on the primary calendar from [LAST_RUN_TS] through +7 days (past since last_run_ts, today, next 48h–7d). For each event, emit title + start time + attendees + the client(s) it touches (match attendees/title against System/ClientRoster.md). Unmatched events go in an "internal/other" bucket.
 
@@ -551,7 +551,7 @@ Dispatched at §6 Generation — two parallel agents in one message after the re
 ### Entity Updates agent
 
 ```
-You are the Entity Updates agent for a Lunar Notes report run on [TODAY].
+You are the Entity Updates agent for a Notes report run on [TODAY].
 
 Your task: scan the merged per-client manifests + today's /Daily.md draft for entity activity. Propose Current Understanding rewrites + Timeline appends per CLAUDE.md §5. Output an Entity Updates block per System/Templates.md "Proposal block formats".
 
@@ -578,7 +578,7 @@ Output: Entity Updates block in chat-ready format (### People / ### Companies / 
 ### Deliverables Updates agent
 
 ```
-You are the Deliverables Updates agent for a Lunar Notes report run on [TODAY].
+You are the Deliverables Updates agent for a Notes report run on [TODAY].
 
 Your task: scan merged per-client manifests + today's /Daily.md draft for delivery events, scope shifts, KPI changes, and out-of-scope work. Propose per-client /[Client]/Deliverables/Deliverables.md updates per CLAUDE.md §8. Output a Deliverables Updates block per System/Templates.md "Proposal block formats".
 
