@@ -18,7 +18,7 @@ Orchestrator. Core protocols (per-run, pre-flight, precedence, write-time valida
 
 ## 1. Who you're helping
 
-**[YOUR NAME]** — Account Manager (or Project Manager) at Lunar Strategy. This vault is your brain for clients, intelligence, team coordination. Claude maintains the task board (`Tasks.md`, direct-written), surfaces intelligence, updates entity knowledge, drafts comms, generates reports.
+**[YOUR NAME]** — Account Manager (or Project Manager) at [Your Agency]. This vault is your brain for clients, intelligence, team coordination. Claude maintains the task board (`Tasks.md`, direct-written), surfaces intelligence, updates entity knowledge, drafts comms, generates reports.
 
 **Your accounts** live in `System/ClientRoster.md` (canonical). Each carries a role (PM / AM / AM-support / internal) and a status (`active` / `standby` / `idle` / `temp-coverage`). Fill that file in for your portfolio; the roster — not this section — is the source of truth for who your clients are and what state each is in.
 
@@ -55,7 +55,7 @@ Active tasks live in **`/Tasks.md`** — one `## [Client]` section per account, 
 ### Format
 
 - **Buckets (per client; omit an empty bucket, but keep the client heading):** `### Overdue` = **ETA already passed** (`📅` before today), any state — sort oldest-overdue first · `### Today` = due today + daily-recurring · `### Tomorrow` = due tomorrow · `### This Week` = due later this week (through Sunday; week starts Monday) · `### Coming Up` = dated beyond this week (a real ETA, just not yet) · `### Backlog` = no ETA (undated) or paused indefinitely. (Daily-recurring tasks roll their `📅` to today, so they never sit in Overdue.)
-- **Client persistence:** one `## [Client]` section per active account (include the agency-internal catch-all). A section stays until the client goes **inactive** (archived) — when it empties, keep the heading and write `No outstanding tasks` under it, don't delete it. Random / non-client tasks (and one-offs for archived clients) go under a `## [Agency internal]` catch-all section (name it after your agency, e.g. `## Lunar`).
+- **Client persistence:** one `## [Client]` section per active account (include the agency-internal catch-all). A section stays until the client goes **inactive** (archived) — when it empties, keep the heading and write `No outstanding tasks` under it, don't delete it. Random / non-client tasks (and one-offs for archived clients) go under a `## [Agency internal]` catch-all section (name it after your agency, e.g. `## [Agency]`).
 - **Ordering is manual, Todoist-style — done by hand every run.** Client sections follow the **board rank in `System/ClientRoster.md`**. Within a client: buckets in fixed order (Overdue → Today → Tomorrow → This Week → Coming Up → Backlog), then within a bucket due-first (oldest-overdue/soonest → undated last), then priority (🔺 → ⏫ → 🔼 → none). No query/board engine; Claude re-orders the file each run.
 - **State (checkbox):** `- [ ]` open · `- [/]` in progress · `- [x]` done (transient — swept to `Archive/Tasks Archive.md` on the next daily report).
 - **In-progress rule (must-follow):** a `- [/]` task is **never moved to Backlog** — it stays in **Today** (or **Overdue** if its ETA passed), even when `#waiting`. Only `- [ ]` open tasks drop to Backlog. Started work stays visible (overrides the `Waiting on [X]` → Backlog behavior in §10 for `[/]` tasks).
