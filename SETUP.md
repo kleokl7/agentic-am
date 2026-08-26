@@ -15,7 +15,7 @@ About 30 minutes. You'll replace the fictional **Acme Protocol** example with yo
 - Replace `[YOUR NAME]` and `[Your Agency]`; set your title (AM / PM).
 - **Co-lead coverage rule:** if you share accounts with a teammate who's off on a recurring day, record the arrangement (whose account, which day you're sole lead). Delete the rule if it doesn't apply.
 - **Personal boundary (§2):** if you keep a private folder or scratch note in the vault, name its path in §2, in `.gitignore` (the shipped default is `Private/` + `Quick note.md`), and in the `CONFIG` block at the top of `.scripts/lint.py` so lint never reads it.
-- **House style (`System/Execution.md §4`):** if you produce client-facing documents, note where your agency's design system / voice rules live.
+- **Design system (`System/Execution.md §4`):** if you produce client-facing documents, note where your agency's design system / voice rules live.
 
 ## 2. Fill in your portfolio — `System/ClientRoster.md`
 
@@ -24,7 +24,7 @@ This is the file you'll touch most. It's canonical — the fanout, reports, and 
 - Replace the example rows with your real clients. For each: **Status** (`active` / `standby` / `idle` / `temp-coverage` / `blocked-unsigned`), **Role tier** (PM / AM lead / support / single-deliverable / on-call), **Key contact**, **Focus**. Status decides the sweep tier; role decides what execution Claude may propose. **A narrowed role never narrows the sweep.**
 - Set the **board rank** (the order clients appear in `Tasks.md`).
 - List your **senior stakeholders** (the people whose direct tasking creates a task without role-triage — `System/CLAUDE.md §9` exception).
-- Note the clients you submit **client-facing weekly/monthly reports** for.
+- Note the clients you submit **client-facing weekly/monthly reports** for, and mark the message-scoped ones (`Msgs` column — the clients whose Monday/Friday client message you write).
 - Read the **handover rule**: when an account changes hands, every open loop is named to a receiver. Archived clients keep a line here with the date, the reason, and where their loops went.
 
 Then mirror the client set into `Tasks.md` (one `## [Client]` heading each, `No outstanding tasks` under empty ones; keep the `## [Agency internal]` catch-all) and give each active client a folder like `Acme Protocol/` with a `Deliverables/Deliverables.md` (copy the Acme one — it shows Scope / Contract / Spend / Delivery log / Notes / Trajectory / Health).
@@ -43,24 +43,20 @@ Reports read Slack **by channel ID**, not by search (private channels are invisi
 
 The daily brief only reports what trips one of ten conditions, and each condition reads a **per-client threshold row** (silence limits, reply limits, money aging, deadline horizons). Copy the Acme / Nova example rows for every client on your roster — **a client with no row is `protocol-incomplete`, not a default.** Set `last_tuned:` to today. Start loose; the Friday tuning pass tightens them from real trips.
 
-## 5. Set up competitor watch (optional) — `System/CompetitiveWatch.md`
-
-For each active client with a competitive angle, add a block: watch-list, sector keywords, watch sources. It runs **only** when you ask (`market watch [client]`); reports never nudge it.
-
-## 6. Wire up Claude + MCP — `.claude/`
+## 5. Wire up Claude + MCP — `.claude/`
 
 1. Copy the example settings to your local (gitignored) file:
    ```
    cp .claude/settings.example.json .claude/settings.local.json
    ```
 2. **Connect the MCP servers** you use, in an interactive Claude session (`claude mcp` or `/mcp`): Slack, Google Calendar, a meeting recorder (e.g. Fireflies, Fathom), optionally Google Drive.
-3. Add the read tools you'll use to the `permissions.allow` list (e.g. `mcp__<server>__slack_read_channel`, `list_events`). Names appear once a server is connected. If two Slack servers are connected, name the one you want in `System/Templates.md` (the fanout prompts carry a `[your-slack-mcp-server]` placeholder) — agents otherwise grab whichever answers first.
+3. Add the read tools you'll use to the `permissions.allow` list (e.g. `mcp__<server>__slack_read_channel`, `list_events`). Names appear once a server is connected. If two Slack servers are connected, fill the **"Slack tool rule"** block in `System/Surfaces.md` (primary `[your-slack-mcp-server]`, fallback) — the fanout prompts copy it, and agents report which server worked, so a flip between servers gets caught.
 4. **Never put API tokens or keys in a committed file.** `settings.local.json` is gitignored for this reason.
 5. Sanity-check the scripts once: `python3 .scripts/validate_tasks.py --date 2026-06-24` should report `0 errors` on the scaffold board (the example is frozen at June 2026 dates, so without `--date` it warns about buckets — that is the validator working); `python3 .scripts/lint.py` should print its sections, listing the frozen scaffold dates as offenders until you delete the example; `python3 .scripts/rotate.py --dry-run` should do nothing yet; `python3 -m unittest discover -s .scripts/tests` should pass.
 
-## 7. Clear the example, then first run
+## 6. Clear the example, then first run
 
-- Delete the fictional bits: the Acme / Nova rows in `ClientRoster.md`, `Watchboard.md`, `CompetitiveWatch.md`, `Surfaces.md`, `BrainSync.md`, `Tasks.md`, `Archive/Tasks Archive.md`, the example rows in `System/Advice ledger.md`, the example pages in `People/` and `Companies/` (keep `_TEMPLATE.md`), and the `Acme Protocol/` + `Nova/` folders (once you've copied their shape).
+- Delete the fictional bits: the Acme / Nova rows in `ClientRoster.md`, `Watchboard.md`, `Surfaces.md`, `BrainSync.md`, `Tasks.md`, `Archive/Tasks Archive.md`, the example rows in `System/Advice ledger.md`, the example pages in `People/` and `Companies/` (keep `_TEMPLATE.md`), and the `Acme Protocol/` + `Nova/` folders (once you've copied their shape).
 - Run your first report:
   ```
   daily report

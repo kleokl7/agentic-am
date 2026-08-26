@@ -16,8 +16,7 @@ phrases, stale dated facts, delivery-log gaps, Daily/Log structural
 integrity, unlogged runs, write-claim mismatches, Watchboard coverage, the
 exception-brief contract, Spend blocks + advice-ledger integrity.
 Excluded by design: the private folder + scratch note (personal boundary —
-see CONFIG), dot-folders. CompetitiveWatch.md staleness is exempt (market
-watch is manual-only).
+see CONFIG), dot-folders.
 
 Configure the CONFIG block once for your vault; everything else is schema.
 """
@@ -232,7 +231,7 @@ if m:
         surf.append(f"`System/Surfaces.md` last_confirmed {m.group(1)} ({days}d, >7d) → Friday confirmation due")
 else:
     surf.append("`System/Surfaces.md` — no parseable last_confirmed")
-emit("Surfaces.md registry staleness (>7d; CompetitiveWatch exempt — manual-only)", surf)
+emit("Surfaces.md registry staleness (>7d)", surf)
 
 # ---- 10. unswept [x] + raw overdue list -------------------------------------
 tasks = read_or_empty("Tasks.md")

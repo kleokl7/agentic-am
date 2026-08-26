@@ -4,7 +4,7 @@ A replicable **account-manager / project-manager operating system** built on [Ob
 
 This repo is a **clone-and-go template**. It ships with the full system logic, an empty scaffold, four small Python scripts, and one fictional worked example (client **Acme Protocol**). Fill in your own portfolio and you're running. Nothing here is real client data.
 
-> Originally one AM's personal setup; generalized so anyone on a team can run it for their own book of business. This is the second major cut — see [What changed](#what-changed-in-this-cut) if you cloned the first.
+> Originally one AM's personal setup; generalized so anyone on a team can run it for their own book of business. This is the second major cut, **leaned in Aug 2026** (the system files lost about half their bulk with no rule removed — one home per fact, no history) — see [What changed](#what-changed-in-this-cut) if you cloned the first.
 
 ## What it does
 
@@ -17,7 +17,7 @@ Run `daily report` (or `Monday report` / `Friday report`) and Claude will:
 5. **Propose** entity-graph and deliverables updates in chat for your approval; delivery-log rows and the done-sweep write themselves.
 6. **Lint** the vault, refresh a cross-cutting `System/Index.md`, commit the run locally, and verify its own write claims against the commit.
 
-Other triggers: `help me refocus`, `prep [client]` (pre-call brief), `work on [task]` (execution with a send gate), `market watch [client]`, `process meeting notes`, `process inbox`, `review tasks`, `lint vault`, `enrich [[entity]]`, `push brain` (optional). Full list → `System/CLAUDE.md §11`.
+Other triggers: `help me refocus`, `prep [client]` (pre-call brief), `work on [task]` (execution with a send gate), `process meeting notes`, `process inbox`, `review tasks`, `lint vault`, `enrich [[entity]]`, `push brain` (optional). Full list → `System/CLAUDE.md §11`.
 
 ## The idea behind it
 
@@ -37,12 +37,11 @@ The design follows Andrej Karpathy's "LLM wiki" pattern — three layers:
 | `System/CLAUDE.md` | The orchestrator. Core protocols; loads the rest of `System/` on demand. Start here. |
 | `System/Templates.md` | Canonical output shapes: report skeletons, agent prompts, manifest + Deliverables schemas, message blocks. |
 | `System/Watchboard.md` | The ten conditions that earn a line in a report + **per-client thresholds** (you set these). |
-| `System/Intelligence.md` · `System/Advice ledger.md` | The judgment layer: fourteen lenses → `💡` cards; the ledger that stops repeats and tracks follow-through. |
-| `System/Schemas.md` | Task format + tags, the validator contract, analysis triggers, the lint checklist. |
+| `System/Intelligence.md` · `System/Advice ledger.md` | The judgment layer: fourteen lenses → `💡` cards, the analysis-trigger catalogue (pattern → surface); the ledger that stops repeats and tracks follow-through. |
+| `System/Schemas.md` | Task format + tags, the validator contract, the lint checklist, how rules evolve. |
 | `System/Execution.md` | How `work on [task]` runs: task state, `/[Client]/Drafts/`, house style, the send gate. |
 | `System/ClientRoster.md` | **Your portfolio.** Clients, roles, statuses, board rank, senior stakeholders. The file you edit most. |
 | `System/Surfaces.md` | Slack channel + DM registry (read by ID) + the optional team-brain slug map. |
-| `System/CompetitiveWatch.md` | Per-client competitor watch-list + market-watch cache (manual-only trigger). |
 | `System/BrainSync.md` | Optional: vault → shared team-brain push. Delete if your team has no such repo. |
 | `System/Log.md` · `System/Index.md` · `System/Vault hygiene.md` | Run-log, dashboard, lint output (all machine-written). |
 | `.scripts/` | `validate_tasks.py` (read-only board validator), `lint.py` (mechanical lint — personal-boundary + internal-account names in its `CONFIG` block), `rotate.py` (30-day rotation), `resort_timeline.py` (entity timeline re-sort), `tests/`. Python 3, no dependencies. |
@@ -76,6 +75,7 @@ If you cloned the first version (mid-2026), the main moves:
 - **Runs commit themselves** (local git, never pushed) and verify their own `Writes:` list against the commit.
 - **Execution** (`work on [task]`) with drafts folders and a send gate; **handover rule** (a handover moves open loops, not account names); a **light tier** for standby / blocked accounts so nothing is swept by nobody.
 - **Optional team-brain integration** as a read surface and a push target.
+- **Lean system files.** Every protocol file was rewritten so each fact has one home: the roster holds portfolio state, `Templates.md` holds every shape and the Deliverables rules, `Intelligence.md` holds the analysis-trigger catalogue, `Surfaces.md` holds the one "Slack tool rule" the agent prompts copy. Read `System/CLAUDE.md` in one sitting; it is meant to fit.
 
 ## Safety
 
