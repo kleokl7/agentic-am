@@ -25,3 +25,10 @@
 
 # ---- Scratch ----
 scratchpad/
+
+# ---- Personal boundary (set the same paths in System/CLAUDE.md §2 + the lint CONFIG) ----
+Private/
+Quick note.md
+
+# ---- Python ----
+__pycache__/

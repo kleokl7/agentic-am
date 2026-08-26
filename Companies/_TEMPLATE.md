@@ -1,7 +1,8 @@
 ---
 name: Company Name
-type: client | prospect | partner | internal | tool | product
-status: active | archived | prospect | standby
+type: client | prospect | partner | internal | tool | product | parent
+status: active | archived | prospect | standby | idle | blocked-unsigned
+# book: other-am   ← optional: a live agency client led by another AM (exempts it from the roster-completeness lint)
 last_updated: YYYY-MM-DD
 last_verified: YYYY-MM-DD
 ---

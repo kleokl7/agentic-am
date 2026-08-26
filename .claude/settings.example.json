@@ -8,9 +8,12 @@
       "WebFetch(domain:forum.obsidian.md)",
       "WebFetch(domain:obsidian-tasks-group.github.io)",
       "Bash(grep *)",
-      "Bash(python3 -m json.tool)"
+      "Bash(python3 -m json.tool)",
+      "Bash(python3 .scripts/*)",
+      "Bash(python3 -m unittest discover -s .scripts/tests *)"
     ]
   },
-  "_mcp_note": "Connect the MCP servers you use (Slack, Google Calendar, a meeting recorder such as Fathom, Google Drive) via `claude mcp` or your client's connector settings, then add their read tools here, e.g. mcp__<server>__slack_read_channel. See SETUP.md.",
+  "_scripts_note": "The .scripts/ folder holds the mechanical gates the protocols call: validate_tasks.py (post-write Tasks.md gate), lint.py (lint vault), rotate.py (monthly Daily/Log rotation), resort_timeline.py (entity Timeline re-sort). Set the CONFIG block at the top of lint.py once (private paths, internal accounts).",
+  "_mcp_note": "Connect the MCP servers you use (Slack, Google Calendar, a meeting recorder such as Fireflies or Fathom, Google Drive) via `claude mcp` or your client's connector settings, then add their read tools here, e.g. mcp__<server>__slack_read_channel. See SETUP.md.",
   "spinnerTipsEnabled": true
 }
