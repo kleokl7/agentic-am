@@ -37,7 +37,8 @@ def entry_key(block: str):
 
 
 def resort(path: str) -> bool:
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
     m = HEADING_RE.search(text)
     if not m:
         print(f"  !! no Timeline heading in {path}")
@@ -75,11 +76,21 @@ def resort(path: str) -> bool:
     new_section = "".join(preamble) + "".join(ordered)
     new_text = text[:start] + new_section + text[end:]
     new_text = re.sub(r"^last_updated: .*$", f"last_updated: {TODAY}", new_text, count=1, flags=re.M)
-    open(path, "w", encoding="utf-8").write(new_text)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(new_text)
     print(f"  re-sorted: {path}")
     return True
 
 
-if __name__ == "__main__":
-    for p in sys.argv[1:]:
+def main(argv=None) -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description="Re-sort each file's Timeline newest-first "
+                                                 "and bump its last_updated (writes the files).")
+    parser.add_argument("files", nargs="+", help="entity pages (People/*.md, Companies/*.md)")
+    for p in parser.parse_args(argv).files:
         resort(p)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,77 +1,59 @@
 # Client roster
 
-Canonical home for client **Status**, your **role**, key contacts, board rank, senior stakeholders and the archived list. Client history lives on `/Companies/[Client].md`; `System/CLAUDE.md` §1 defines the status vocabulary and role tiers. **This is the file you personalize most.**
+Canonical home for client **status**, **sweep tier**, **thresholds**, your **role**, key contacts, board rank, message scope, client-brain push and the archived list. Read at run time. Client history and open loops live on `/Companies/[Client].md`. Table cells are capped at 200 characters (lint); anything longer belongs on the Companies page, in `Deliverables.md` or in the Log. **This is the file you personalize most.**
 
-> The rows below are a **fictional worked example** — client **Acme Protocol**, second client **Nova**, teammate **Alex** (co-lead), **Sam** (leadership), **Dana** (Acme's contact). Replace the whole table with your own portfolio.
+> The rows below are a **fictional worked example**: clients **Acme Protocol** and **Nova**, a parked account **[Client C]**, contact **Dana**, leadership **Morgan**, co-lead **Riley**. Replace them with your own portfolio; keep the columns and the rules.
+
+## Status → what the sync does
+
+| Status | Sweep | Execution proposals | Typical roles |
+|---|---|---|---|
+| `active` | one full agent | yes, inside the role | PM · AM lead · support (someone else leads) · single deliverable |
+| `light` | the shared light agent: registered channel + new notes; escalates on any signal | none | parked · blocked-unsigned · no engagement |
+| `archived` | none | none | listed below |
+
+**Role** is free text: what you do on the account. **Thresholds follow the role:** lead **3 / 5 / 2** · non-lead **7 / 10 / 3** · internal **off / 7 / off** (silence / blocker / reply, in days; `off` = the condition does not apply). Retier in the same edit as a role change. **Msgs** = message-scoped: you hold client-facing comms and get Client + Team blocks in the weekly digest. **Push** = client-brain repo push (optional module: `System/BrainSync.md`; registry in `System/Surfaces.md`).
+
+**A narrowed role never narrows the sweep.** Support scope, a single deliverable, a parked arc all keep their agent; silence is bought with `red-accepted:` in Health, never by loosening the tier (`System/CLAUDE.md` §1).
 
 ## Board rank — `Tasks.md` client order
 
-You set it; Claude proposes, never re-ranks silently. **The accounts taking your active attention sit at the top** — leads above support, support above single-deliverable and parked. Slots are held rather than renumbered when a client archives.
+You set it; Claude never re-ranks silently. The accounts taking your active attention sit at the top. Slots are held when a client archives.
 
-1. [Agency internal] — always top
-2. Acme Protocol — sole lead; the biggest number on the book
-3. Nova — PM
-4. [Client C] — standby
-5. [Client D] — blocked-unsigned; appended at the bottom until the block clears, then re-slotted
+1. [Agency internal] — always top. Your own projects that are not clients may take sections right after it, with no roster row or agent; the agency-internal agent carries their signal.
+2. Acme Protocol — AM lead
+3. Nova — support; Riley leads
+4. [Client C] — light (parked); keeps its section with `No outstanding tasks` until it signs or archives
 
-A ranked client with no tasks shows `## [Client]` + `No outstanding tasks`. An unranked client that gets a task is appended after the last ranked client and you are asked where to slot it. An archived client's heading may stay in `/Tasks.md` only while a named close-out residual is open (an unanswered refund question, a broken access handover) — drop it when the residuals close.
+A ranked client with no tasks shows `## [Client]` + `No outstanding tasks`. An unranked client that gets a task is appended last and you are asked where to slot it.
 
 ## Active clients
 
-**Status is canonical** (`System/CLAUDE.md` §7 reads it): `active` → full fanout agent; `standby` / `idle` / `temp-coverage` / `blocked-unsigned` → the combined light agent, zero execution proposals. `blocked-unsigned` = contractually stopped but still watched — a status with no sweep tier is a client nobody reads. **Msgs** = message-scoped: you hold client-facing comms and draft the Monday/Friday Client block for them.
+| Client | Status | Silence / Blocker / Reply | Msgs | Push | Role | Key contacts | Focus |
+|---|---|---|---|---|---|---|---|
+| [Agency internal] | active (internal) | off / 7 / off | no | ⊘ no client-brain repo | Team member | [[Morgan]] (leadership), [[Riley]] | Internal ops and the `Tasks.md` catch-all for non-client one-offs. |
+| Acme Protocol | active | 3 / 5 / 2 | yes | optional: `[brain-org]/acme-protocol-client-brain` when the module is on | **AM — lead.** [[Riley]] co-leads Mon–Thu and is off Fridays; you are sole lead on Fridays. | [[Dana]] (day-to-day, approves) · [[Morgan]] (contract, renewal) | *(example)* Launch campaign, KOL program, PR, daily posts + replies. `term_end: 2026-08-31`. Folder `/Acme Protocol/`. |
+| Nova | active | 7 / 10 / 3 | no | ⊘ no client-brain repo | **Support** — [[Riley]] leads; your named contribution is the community workstream. | [founder] (decides) · [day-to-day contact] | *(example)* Site build, content and community toward a launch. Riley's items are watch, not tasks. Folder `/Nova/`. |
+| [Client C] | light | 7 / 10 / 3 | no | ⊘ no client-brain repo | **Parked** — nothing signed; you would lead on signature. | [client contact] | *(example)* Proposal sent, no signature. Light sweep only; a client-side message, a signature or a payment escalates it. Folder `/[Client C]/`. |
 
-| Client | Status | Role | Key contacts | Focus | Msgs |
-|---|---|---|---|---|---|
-| [Agency internal] | active (internal) | Team member | Sam (leadership) | Internal ops + the `Tasks.md` catch-all for non-client one-offs | no |
-| Acme Protocol | active | **AM — sole lead** (Alex co-leads Mon–Thu and is off Fridays) | Dana (client day-to-day); Sam (high-level) | *(example)* Launch campaign, KOL program, PR, weekly usage-metrics recap to Dana. In term to YYYY-MM-DD; renewal proposed YYYY-MM-DD, unsigned. Folder `/Acme Protocol/`; `## Acme Protocol` in Tasks. | yes |
-| Nova | active | PM | [founder]; [day-to-day contact] | *(example)* Full project visibility — board, access checklist, call scheduling; three workstreams. Arc `steady`, health 🟢. | yes |
-| [Client C] | standby (since YYYY-MM-DD — reason) | AM | — | Light-tier sweep only until reactivation. Folder archived to `/Archive/[Client C]/`; channels off-sweep. | no |
-| [Client D] | blocked-unsigned | AM ([YOUR NAME] from YYYY-MM-DD) | [client contact]; [contracts owner] | Unsigned, unpaid, stop-work issued YYYY-MM-DD. Set up so nothing is lost; **no delivery work until the block clears.** | no |
-
-**Row conventions:** when a status or role changes, write the change into the cell with its date and the instruction or evidence that drove it. A flip made on evidence rather than on your instruction carries `[confirm: ratify the status flip]` until you ratify it; a garbled or ambiguous answer of yours is recorded with `[confirm: read as …]`, never silently interpreted. A contract that bars you from leading a competitor is recorded on the row.
-
-### Role lens — what your role on an account means
-
-| Tier | Meaning | Sweep | Execution proposals |
-|---|---|---|---|
-| **PM** | full project visibility — you own the board, access, scheduling | full | everything on the project |
-| **AM lead** | operational + delivery; you own the relationship | full | everything on the account, incl. grounded upsells |
-| **Support** | someone else leads; you contribute inside their lead | full | only inside your named contribution; the lead's items are watch, not tasks |
-| **Single-deliverable** | one named workstream and nothing else | full | that workstream only |
-| **On-call** | not the AM of record; you step in when asked (Watchboard thresholds at the non-lead tier) | full | none unless asked; chases on the account are not yours |
-| **Parked** | live account, arc `paused`, nothing signed | full | none until a signature, an agreed figure or direct client contact |
-
-**A narrowed role never narrows the sweep** (`System/CLAUDE.md` §1). Report silence is bought with `red-accepted:` in the Health block, never by demoting the tier.
-
-### Handover rule
-
-A handover moves **open loops, not account names** (`System/CLAUDE.md` §1). On every book change, name each open item and its receiver in the row or the archived block; an item that crosses unowned is written `⚠️ leaves with NO owner`, never dropped.
-
-### Senior stakeholders (senior-tasking exception, `System/CLAUDE.md` §9)
-
-The people whose direct tasking crosses roles — a directive from one of them naming you creates a task without role-triage. *(Example: **Sam**.)* List yours here.
-
-### Temporary coverage
-
-Covering a colleague's account short-term → a `temp-coverage` row with the **hand-back trigger** (a date, a return from leave, a checkpoint call). At hand-back: record what was pending, hand it over explicitly, re-status or remove the row.
-
-### Other AMs' accounts — `book: other-am`
-
-A `/Companies/` page may exist for an account you touch but do not hold. Give its frontmatter `book: other-am` — `lint vault`'s roster-completeness check then exempts it. Without the marker, every active-status company page must map to a roster row, a `Tasks.md` section, a client folder and a `Deliverables.md`.
+**Row conventions:** a status or role change is written into the cell with its date and the instruction or evidence that drove it. A flip made on evidence rather than on your instruction carries `[confirm: ratify the status flip]` until you ratify it. An ambiguous answer of yours is recorded as `[confirm: read as …]`, never silently interpreted.
 
 ## Archived — skip in sweeps
 
-One line each, newest first; detail on the Companies page. **Archive ≠ churn** unless stated — name the kind of ending: **churn** · **non-renewal** (contract ended) · **wind-down** (the agency closed it; note whether the client acknowledged) · **handoff** (live under a teammate) · **book change** (live and in term under someone else's lead; you stopped tracking it). Each line carries: what left the sweep (folder → `/Archive/`, channel ID off-sweep, Brain slug dropped, Watchboard row removed, entity status → archived, `## [Name]` removed from `/Tasks.md` or kept for a named residual) · health at archive · **every open loop that crossed the boundary, named to a receiver** (`⚠️ leaves with NO owner` where none) · money state (last payment, next invoice, anything unconfirmed) · whether its alias rows stay live (they do if the name keeps appearing in transcripts).
+One line each, newest first; open loops and owners live on the Companies page. **Archive ≠ churn** unless stated: name the kind of ending (churn · non-renewal · wind-down · handoff · book change), every open loop that crossed the boundary with its receiver (`⚠️ leaves with NO owner` where none), and the money state.
 
-- *(Example)* **[Client E]** (YYYY-MM-DD, your instruction: *"no longer chasing this actively"*) — book change: live to YYYY-MM-DD under [teammate]. Open loops crossed to [teammate] (client-agreed launch date · unfunded moderators · term end with no review point); **one commercial item left with no owner** — never raised with leadership. → `/Companies/[Client E].md`
-- *(Example)* **[Client C]** (standby YYYY-MM-DD) — business model changing; folder archived; channels off-sweep; light tier until reactivation. Board was clean — no loops crossed.
+- **[Client E]** (2026-05-30) — *(example)* handoff, not churn: live under [[Riley]]. Two loops crossed to Riley (the launch date, the unfunded moderators); one refund question left with no owner and went to [[Morgan]]. → `/Companies/[Client E].md`
 
-An un-archive is possible: when a client comes back in a narrower scope, reverse each sweep drop explicitly and record that the archive-time assumption ("involvement decays to zero") was wrong.
+A page for an account you touch but do not hold carries `book: other-am` in its frontmatter (Templates "Companies page schema"), which exempts it from the roster-completeness lint.
 
-## Client-facing weekly + monthly reports
+## Team routing
 
-List the clients you owe a client-facing weekly/monthly report for *(example: Acme Protocol)*. Only AM-lead accounts with active delivery qualify; the report follows the lead AM, so a support / single-deliverable / on-call / PM account never gets one. An obligation can be **retired upstream** without anyone telling you (reporting moved into dashboards, a reminder bot that stopped) — when the evidence says so, treat the reports as neither owed nor retired until you confirm with leadership; record the doubt here, dated, then the resolution.
+Senior tasking comes from [[Morgan]] (list your other senior stakeholders here). A senior naming you in an internal meeting or DM is a task, no role triage (Schemas "Ownership"). [[Riley]] co-leads Acme Protocol Mon–Thu, is off Fridays and leads Nova. Who covers which account during leave goes here, with the hand-back trigger. Detail → `/People/`.
 
 ## Maintenance
 
-New client folder, role change, contact swap or a status flip made on evidence → propose updating this table, with the date + evidence, and the matching `System/Watchboard.md` threshold row, `System/Surfaces.md` rows and `System/BrainSync.md` mapping in the same block — they move together on every book change.
+A new client, a status or role change, or a contact swap is **one edit across three places:** this table (row + board rank), `System/Surfaces.md` (channel, Telegram and client-brain repo rows) and, for a new client, the folder + `Deliverables.md`. Thresholds follow the role the client arrives at. A new arrival gets no agent until you say it is an account.
+
+- **A returning client is a restore, not a create:** check `/Archive/<Client>/` first and `git mv` the folder back. A create splits the account's history across two paths.
+- **An archive moves the folder too:** `git mv "<Client>" "Archive/<Client>"` in the same run, then repoint any path-style `[[<Client>/…]]` link. A root folder left behind keeps raising lint triage lines.
+- **Handover rule:** a handover moves open loops, not account names. Name every open item and who receives it, in the row or the archived line. An item that crosses unowned is written `⚠️ leaves with NO owner`, never dropped.

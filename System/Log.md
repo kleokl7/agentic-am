@@ -1,23 +1,9 @@
 # Log
 
-Run-log. Every run appends one entry, **newest at top**. Never hand-authored. Full contract → `System/CLAUDE.md` §3 (disposition ledger, `Writes:` list, run-commit) and §11 (pre-flight, write-claim check).
+Run-log, one entry per run, newest first (`System/CLAUDE.md` §2 + §11). Never hand-authored. `last_run_ts` = the newest **sweep-bearing** entry (a sync that read surfaces); execution, ad-hoc, `process` and system runs append entries but never move it. Entry shapes → `System/Templates.md` "Log entries" (sweep entry ≤ 40 lines; non-sweep entry ≤ 6 lines; no commit hash — lint pairs the `run:` commit by timestamp). Rotates at 14 days via `.scripts/rotate.py`.
 
-**`last_run_ts` = the timestamp of the newest *sweep-bearing* entry** — a run that actually read surfaces (daily / Update / Monday / Friday / refocus fanouts). Ad-hoc execution and approval runs append entries but **never move it**; opening the delta window at one of those silently drops everything since the last real sweep. It drives the next run's delta window and the Slack `oldest` epoch — real clock time, never rounded.
+**Ships empty, on purpose.** A fictional sweep entry would become your first `last_run_ts` and open the first window at its date. With no sweep-bearing entry there is no baseline: the first sync reads the trailing 7 days (the recorder sweep's window) and says `Baseline: none (first sync)` in its entry.
 
-**Entry shape:**
+Integrity rules, checked after every append: newest-first holds; code fences balance and no `## [` header sits inside a fence; the count of `^## \[YYYY-MM-DD` headers goes up by one (less the entries a rotation in the same run moved out).
 
-```
-## [YYYY-MM-DD HH:MM] <trigger> | window: <ISO from> → <ISO to> | baseline: <the sweep-bearing entry used for last_run_ts>
-- tasks: N created / N updated / N completed-swept · validator: `N passed · N warnings · N errors` (+ warning dispositions)
-- dispositions: N create / N update / N watch / N assist / N not-a-task — <one line per candidate>
-- client asks: <each client-channel ask + its disposition, or none>
-- coverage: <every Surfaces.md row + Team Brain row: ✓ swept (N) · ✗ read-OK-empty · ⊘ read-FAILED (reason) · ⊘ not-swept (reason)>
-- watchboard: <per client: tripped / clear / unverifiable counts> · unverifiable detail: <condition + reason, per client>
-- meeting notes: <N new (list)> · transcript diff run: yes/no per note · auto-filled from Team Brain: <list or none>
-- protocol-incomplete: <each skipped/failed required step, or none>
-- Writes: <every file path this run wrote, or `none`> · **commit: `<hash>`**
-```
-
-**Integrity rules (checked after every append):** newest-first still holds; code fences balance (even count) and no `## [` header sits inside a fence; the count of `^## \[\d{4}-\d{2}-\d{2}` headers went up by exactly one. Entries older than 30 days rotate to `/Archive/Log archive/YYYY-MM.md` (`.scripts/rotate.py`).
-
-<!-- Run entries append above this line, newest first. This file starts empty. -->
+---

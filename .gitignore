@@ -5,6 +5,9 @@
 *.key
 .env
 .env.*
+# Telethon session files (the optional Telegram read) are login secrets
+*.session
+*.session-journal
 
 # ---- Real vault data (this repo ships only the SYSTEM + empty scaffold) ----
 # Uncomment nothing here — instead, when you instantiate this template for your
@@ -32,3 +35,6 @@ Quick note.md
 
 # ---- Python ----
 __pycache__/
+*.pyc
+# rotate.py writes beside the file, then swaps it in
+*.rotate-tmp

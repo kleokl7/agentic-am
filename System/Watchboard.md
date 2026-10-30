@@ -1,92 +1,76 @@
-# Watchboard — what earns a line in the daily brief
+# Watchboard — what earns a line
 
-`last_tuned: YYYY-MM-DD` · `tuned_by: [YOUR NAME]` · rulebook v1
+`last_tuned: 2026-06-24` · `tuned_by: [YOUR NAME]` · rulebook v2
 
-> The threshold rows and the rulebook-gap entries below are a **fictional worked example** (clients **Acme Protocol** and **Nova**, contact **Dana**, leadership **Sam**). Replace them with your own portfolio; keep the conditions and the rules.
+> The rulebook-gap rows below are **worked examples** retold from a real deployment, with the client details removed. Keep the conditions and the rules; your own gaps replace the rows.
 
-The daily brief reports **exceptions only**. This file defines what counts: ten conditions applied to every client, plus a per-client threshold table. A run tests every condition against every active client; only the trips get written, and the coverage footer proves the silence was real. Report *shape* → `System/Templates.md` "Daily section skeleton"; this file is *what to report*.
+The sync reports exceptions only. Ten conditions are tested against every active client's thresholds (its roster row). A trip becomes a board move or a Brief line (`System/CLAUDE.md` §7); the coverage line proves the silence was real. *(Origin: the client-state table this replaced took zero edits from its reader in six weeks and repeated the task board in most of its rows.)*
 
-*(Origin: the client-state table this replaced took zero edits from its reader in six weeks and repeated the task board in 8 of 11 rows. Management-by-exception + CCIR: name the critical facts in advance; only a change gets reported.)*
+## How a sync uses this file
 
-## How a report run uses this file
+1. Load on any sync. Thresholds come from `System/ClientRoster.md` (Silence / Blocker / Reply; `off` = the condition does not apply).
+2. Each per-client agent returns, per condition: **tripped** + evidence / **clear** / **unverifiable** + reason. C7 returns candidates; the main thread decides.
+3. The main thread ranks trips by severity, routes each per `System/CLAUDE.md` §7, and computes the coverage line from the manifests.
+4. A condition that could not be evaluated is never quiet; it goes in the coverage line as unverifiable.
 
-1. Load on any report trigger. For each `active` client, resolve its threshold row.
-2. Each per-client agent returns, per condition: **tripped** (+ evidence) / **clear** / **unverifiable** (+ reason). C7 returns candidates; the main thread decides.
-3. The main thread ranks trips by severity, writes only the trips, and computes the coverage footer from the manifests.
-4. A condition that could not be evaluated is **never** reported as quiet — it goes in the footer as unverifiable.
-
-**Previous values come from git, not a state file.** C1, C5, C6 compare against the last report run-commit: `git show <commit>:"<path>"`. Every run commits, so history is the state store.
+**Previous values come from git, not a state file.** C1, C5, C6 compare against the last sync's run-commit: `git show <commit>:"<path>"`.
 
 ## The ten conditions
 
 | # | Name | Trips when | Default |
 |---|---|---|---|
-| C1 | **Date moved or passed** | A stored date changed since the last report, or a stored date is ≤ today with no recorded outcome | 🟡 → 🔴 inside 7 days or money-bearing |
-| C2 | **Money state changed** | An invoice, refund, payment or unspent budget changed state, or is at risk with a date | 🔴 |
-| C3 | **Client silence** | `today − last client-side contact` > the client's silence limit | 🟡 → 🔴 at 2× |
-| C4 | **Blocker aged** | An open blocker is older than the client's blocker limit | 🟡 → 🔴 at 2× |
-| C5 | **Health colour changed** | `## Health` colour differs from the last report | 🟡 → 🔴 on a drop to red |
-| C6 | **Trajectory arc changed** | `## Trajectory` arc differs from the last report | 🟡 → 🔴 on at-risk / winding-down |
+| C1 | **Date moved or passed** | A stored date changed since the last sync, or a stored date is ≤ today with no recorded outcome | 🟡 → 🔴 inside 7 days or money-bearing |
+| C2 | **Money state changed** | An invoice, refund, payment or held budget changed state, or is at risk with a date | 🔴 |
+| C3 | **Client silence** | `today − last client-side contact` > the silence limit | 🟡 → 🔴 at 2× |
+| C4 | **Blocker aged** | An open blocker is older than the blocker limit | 🟡 → 🔴 at 2× |
+| C5 | **Health colour changed** | `## Health` colour differs from the last sync | 🟡 → 🔴 on a drop to red |
+| C6 | **Trajectory arc changed** | `## Trajectory` arc differs from the last sync | 🟡 → 🔴 on at-risk / winding-down |
 | C7 | **Authority or scope changed** | New decision-maker, scope reversal, contact departure, approval-route change | 🔴 |
 | C8 | **Delivery slipped** | A committed ETA passed with no Delivery-log row | 🟡 → 🔴 if client-visible or slipped twice |
 | C9 | **Client waiting on you** | Newest unanswered client-side message older than the reply limit | 🔴 |
-| C10 | **Coverage broke** | A meeting has no note, a surface read failed, a Brain pull is stale/off, an agent skipped a surface | 🟡, never silent |
+| C10 | **Coverage broke** | A meeting has no note, a surface read failed, a registered Telegram chat was not read, an agent skipped a surface, a client-brain push failed | 🟡, never silent |
 
-**Detail.** C1 reads Scope / Contract & terms / Notes / Trajectory + `📅` on `#deliverable` tasks; it absorbs the §8 stale-fact guard, and a contract end inside 7 days is always 🔴. C2 reads Contract, Notes and the swept comms for invoice / refund / payment / budget language — no movement past a due date also trips; money has no quiet tier. C3 reads the absolute `Last client-side contact` date in `## Health`; no stored date = unverifiable, not quiet. C4 reads `#waiting` tasks, `[>]` tasks and blockers in Notes; age runs from first appearance. C5/C6 are a mechanical diff against the last report commit; the value is quoted, never re-judged. C7 is the one judgment-assisted condition — bias toward tripping (a missed authority change is expensive, a false one costs three lines). C8 pairs with the sweep-time delivery row: ETA passed and no row = slipped, or the log is wrong; both earn a line. C9 reads client-side channels (client Slack, Brain Telegram) for the newest message with no agency reply after it. C10 is computed from the manifests and the Brain registry; it is what makes the other nine trustworthy, so it fires even on a silent day.
+**Detail.** C1 reads Scope / Contract & terms / Notes / Trajectory + `📅` on `#deliverable` tasks; it absorbs the §8 stale-fact guard; a contract end inside 7 days is always 🔴. C2 reads Contract, Notes and the swept comms for invoice / refund / payment / budget language; no movement past a due date also trips; money has no quiet tier. C3 reads the absolute `Last client-side contact` date in `## Health`; no stored date = unverifiable. **Client-side contact counts a reply inside an older thread and a message in a client Telegram chat** (a top-level Slack read once missed an in-thread reply and would have scored a live client as six days silent).
+
+C4 reads `#waiting` tasks, `[>]` tasks, blockers in Notes, **`[confirm:]` markers, and any unanswered question with legal, financial or contractual consequence**; age runs from first appearance. **A `[confirm:]` marker is edge-triggered:** it trips C4 only on the sync where its age crosses the blocker limit (🟡) or 2× the limit (🔴); between crossings it is carried, and the Log counts it (`carried open questions: N`). Its age is the `git blame` date of its line. The main thread computes it with `.scripts/confirm_ages.py`, never the agents (agents read "crossed since the last sync" as "older than the limit"). `#waiting`, `[>]` and Notes blockers stay level-triggered. (Why edge-triggered: once every client carried a dozen money or contract markers past the limit, a level trigger fired every day whatever the threshold.) **A `[confirm:]` marker older than 3× the blocker limit retires:** the sync rewrites it to `[unconfirmed since YYYY-MM-DD: …]` (the `git blame` date of its line, a conservative floor) and opens one `Decide:` task per client — keep chasing or drop the N unconfirmed facts — which carries them from then on. A retired marker never trips C4; a later fact that confirms or kills it replaces it.
+
+C5 / C6 are a mechanical diff against the last sync commit; the value is quoted, never re-judged. C7 is the one judgment-assisted condition: bias toward tripping (a missed authority change is expensive, a false one costs a line). C8 pairs with the sweep-time delivery row: ETA passed and no row = slipped, or the log is wrong; both earn a line. C9 reads client-side channels (client Slack, client Telegram) for the newest message with no agency reply after it; the same thread rule as C3 applies. C10 is computed from the manifests, the Telegram read and the client-brain push results (each only where its module is on); it fires even on a silent day.
 
 ## Severity
 
-Two tiers plus a projection line — no middle bucket.
-
 - 🔴 **Act today** — money at risk, a date inside 48h, a client waiting past the limit, an authority change, or any 🟡 at 2× its threshold.
 - 🟡 **Watch** — tripped, real, not today's problem.
-- **Your day** — dated events inside 7 days, one line each; the projection layer the task board cannot give you.
 
-**Decisions escalate on their own:** an unanswered `⚖️` is 🟡 at 7 days, 🔴 at 14, and at 21 trips in its own right naming what it blocks. No nagging prose. Answers may land in chat instead of the backtick; either way the next run harvests them.
+A trip that has a task behind it lives on the task; a trip with nothing to do is one Brief line. Decisions escalate as `Decide:` tasks by overdue age (`System/CLAUDE.md` §3), not here.
 
-## Per-client thresholds
+## Thresholds
 
-**Silence** = days without client-side contact before C3 · **Blocker** = days before C4 · **Reply** = days an unanswered client message may sit before C9. `off` = the condition does not apply.
+Live on the roster row (`System/ClientRoster.md`). Tiers: **lead 3 / 5 / 2 · non-lead 7 / 10 / 3 · internal off / 7 / off** (silence / blocker / reply, days). **Thresholds follow the role, not the client:** retier in the same edit as a role change; lead-tier limits on someone else's account fire every day on work you are not doing, and a condition that fires every day is one you stop reading. **A parked account keeps its thresholds and its agent.** Silence is bought with `red-accepted:` in Health, never by loosening a threshold. An active row with no thresholds is a lint failure, not a default.
 
-| Client | Cadence | Silence | Blocker | Reply | Note |
-|---|---|---|---|---|---|
-| **[Agency internal]** | internal | off | 7 | off | C3/C9 do not apply |
-| **Acme Protocol** | weekly, Tue | 3 | 5 | 2 | Lead tier. If the client's Telegram is unmapped, C9 is verifiable only through the client-side Slack channel — say so |
-| **Nova** | 3 workstream calls | 5 | 7 | 2 | PM account |
-| **[an account you support]** | weekly | 7 | 10 | 3 | Non-lead tier — someone else leads; you contribute inside their lead |
-| **[a parked account]** | parked YYYY-MM-DD | 7 | 5 | 2 | Live thresholds kept on purpose — idle limits (`30 / off / off`) let a re-engagement pass unseen |
-| **[a blocked-unsigned account]** | blocked-unsigned | 7 | 5 | 3 | Non-lead limits while the block stands. C3/C9 are measurable only once a client-side channel is readable — until then `off`, and say so in the footer. Blocker stays tight: the live blocker *is* the stop-work |
-| **[Client C]** | standby | off | off | off | Light sweep only |
+## The coverage line
 
-*When a client archives, remove its row in the same edit and note here what its row was tripping on at removal and where those loops went (an archive that removes an actively-tripping row costs real visibility — say so).*
-
-**Thresholds follow the role, not the client.** When you drop to support on an account, its limits move to the non-lead tier (`7 / 10 / 3`) in the same edit — lead-tier limits on someone else's account fire every day on work you are not doing, and a condition that fires every day is one you stop reading. If you take an account back, tighten in the same breath.
-
-**A parked account keeps its thresholds and its agent.** Report silence is bought with `red-accepted:` in the Health block, never by loosening a threshold or dropping the sweep.
-
-**A client absent from this table is a lint failure, not a default** — its conditions would silently never trip.
-
-## The coverage footer
-
-Every entry ends with one line: *Checked 4 of 4 clients, 38 of 40 conditions. 2 unverifiable (Acme Protocol, Nova — detail in the log). Ledger: 2 offered.* The per-condition detail (which, why) is a required part of the run's `/System/Log.md` entry. Without the footer, "3 of 4 quiet" is indistinguishable from a broken run. **A saved entry with no footer is `protocol-incomplete`.**
+Every Brief ends with one line: *Checked 4 of 4 clients, 38 of 40 conditions. 2 unverifiable (Nova). Ledger: 1 offered, 1 repeat blocked.* The per-condition detail (which, why) goes in the Log entry. Without the line, "3 of 4 quiet" cannot be told apart from a broken run.
 
 ## Friday tuning
 
-Inside the Friday pass, alongside the Surfaces registry confirmation:
+Inside the Friday sync, alongside the Surfaces registry confirmation:
 
-1. Count trips per condition over the week.
-2. A condition that fired every day on the same client is mis-set — raise the threshold or fix the underlying fact.
-3. A condition that never fired anywhere in three weeks is dead or too loose — say which.
-4. Confirm the table against any cadence that changed.
+1. Count trips per condition over the week (from the trailing sweep entries in `/System/Log.md`).
+2. A condition that fired every day on the same client is mis-set: raise the threshold, fix the underlying fact, or get the `red-accepted:` decided.
+3. A condition that never fired anywhere in three weeks is dead or too loose; say which.
+4. Confirm the roster thresholds against any cadence or role that changed.
 5. Bump `last_tuned`. Untuned >14 days = a lint flag.
+
+The pass's findings go in that run's Log entry, not in this file.
 
 ## Rulebook gaps — the learning loop
 
-Anything the ten conditions miss becomes condition eleven. When a material event surfaces late, ask whether any condition should have caught it; if none would, record the gap and propose the condition. Two gaps found in a real deployment, kept as worked examples:
+Anything the ten conditions miss becomes a proposal. When a material event surfaces late, ask whether any condition should have caught it; if none would, record the gap here and propose the condition at the next Friday pass.
 
-| Found | Event | Proposed condition |
+| Found | Event | Result |
 |---|---|---|
-| YYYY-MM-DD | **An unanswered legal question.** A creator asked the agency's KOL manager whether the client's product was legal in a target market; nobody answered; nineteen days later the agency was running creators, publications and SEO into that market on top of it. C1 needs a stored date, C2 money movement, C7 an authority change, C4 a *recorded* blocker — an unanswered legal question is none of those, and more dangerous than most trips. | **C11 — Unanswered material question.** Trips when a question with legal, financial or contractual consequence sits on any swept surface with no recorded answer past the client's blocker limit. *Not yet implemented — your call at a Friday tuning pass.* |
-| YYYY-MM-DD | **A dormant account woke up unseen.** A partner-side call opened a paid scope with a deadline four days out while the client sat at `idle` with `30 / off / off`; nothing could trip. | **C12 — Dormant account woke up.** Trips when a `standby` / `idle` / `paused` client shows any client- or partner-side activity, regardless of thresholds. *Not yet implemented.* |
+| month 1 | **Unanswered material questions** on one account (legal in a target market? which entity signs? which licence?): four instances, none caught, since C4 needed a recorded blocker | **Folded into C4.** A `[confirm:]` or an unanswered legal / financial / contractual question past the blocker limit is a blocker. |
+| month 1 | **A parked account woke up unseen** under idle thresholds (`30 / off / off`): a partner-side call opened paid scope with a deadline days out | **Closed.** Parked accounts keep live thresholds and their agent. |
+| month 2 | **C4 fired on every client every day:** dozens of `[confirm:]` markers per file, none ever expired, so the alarm read like a backlog report | **Retire rule.** A marker past 3× the blocker limit becomes `[unconfirmed since …]` + one `Decide:` task per client. |
 
-*Validate the set whenever a condition is added: list every material event of the last two weeks and map each to a condition. An event no condition catches is the next row of this table.*
+Validate the set whenever a condition changes: list every material event of the last two weeks and map each to a condition. An event no condition catches is the next row of this table.

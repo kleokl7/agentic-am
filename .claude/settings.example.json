@@ -1,5 +1,5 @@
 {
-  "_comment": "Copy this file to .claude/settings.local.json and fill in your own values. settings.local.json is gitignored — NEVER commit secrets (API tokens, keys). This example ships with NO secrets.",
+  "_comment": "Copy this file to .claude/settings.local.json and fill in your own values. settings.local.json is gitignored — NEVER commit secrets (API tokens, keys, session files). This example ships with NO secrets. Rules in [brackets] are placeholders: replace them with your connector's real name once it is connected, or delete them.",
   "permissions": {
     "allow": [
       "WebSearch",
@@ -8,12 +8,33 @@
       "WebFetch(domain:forum.obsidian.md)",
       "WebFetch(domain:obsidian-tasks-group.github.io)",
       "Bash(grep *)",
+      "Bash(date *)",
       "Bash(python3 -m json.tool)",
       "Bash(python3 .scripts/*)",
-      "Bash(python3 -m unittest discover -s .scripts/tests *)"
+      "Bash(python3 -m unittest discover -s .scripts/tests)",
+      "Bash(python3 -m unittest discover -s .scripts/tests *)",
+      "Bash(.scripts/telegram_read.sh)",
+      "Bash(.scripts/telegram_read.sh *)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git blame *)",
+      "Bash(git remote get-url *)",
+      "Bash(git add -A)",
+      "Bash(git commit -m *)",
+      "mcp__[your-slack-mcp-server]__slack_read_channel",
+      "mcp__[your-slack-mcp-server]__slack_read_thread",
+      "mcp__[your-slack-mcp-server]__slack_search_channels",
+      "mcp__[your-calendar-server]__list_events",
+      "mcp__[your-recorder-server]__*",
+      "mcp__[your-task-app-server]__*"
     ]
   },
-  "_scripts_note": "The .scripts/ folder holds the mechanical gates the protocols call: validate_tasks.py (post-write Tasks.md gate), lint.py (lint vault), rotate.py (monthly Daily/Log rotation), resort_timeline.py (entity Timeline re-sort). Set the CONFIG block at the top of lint.py once (private paths, internal accounts).",
-  "_mcp_note": "Connect the MCP servers you use (Slack, Google Calendar, a meeting recorder such as Fireflies or Fathom, Google Drive) via `claude mcp` or your client's connector settings, then add their read tools here, e.g. mcp__<server>__slack_read_channel. See SETUP.md.",
+  "_scripts_note": "The .scripts/ folder holds the mechanical gates the protocols call: validate_tasks.py (post-write Tasks.md gate), lint.py (lint vault; set its CONFIG block once: private paths, the internal account), lint_rules.py (lint's tested rules), rotate.py (14-day System/Log.md rotation), resort_timeline.py (entity Timeline re-sort), confirm_ages.py (C4 edge trigger for [confirm:] markers), standup.py (optional: content-calendar cards + pipeline links for the daily standup), telegram_read.sh + telegram_read.py (optional: read-only Telegram sweep), tests/. Standard library only, except telegram_read.py, which needs Telethon in its own venv.",
+  "_git_note": "Every run commits locally (git add -A + git commit). git push is left out on purpose: a sync pushes only to your own PRIVATE vault remote, never to the public template, so let Claude Code ask before each push until origin points at your private repo.",
+  "_mcp_note": "Connect the MCP servers you use (Slack, Google Calendar, a meeting recorder such as Fireflies or Fathom, optionally Google Drive) via `claude mcp` or your client's connector settings, then replace the [bracketed] server names above with the real ones (they appear once a server is connected). Delete a rule for a surface you do not use.",
+  "_task_app_note": "Only if System/Task app.md says status: on (an optional second task app such as Todoist). The vault's Tasks.md stays the task tracking location either way. Delete the task-app rule if you track tasks in the vault only.",
+  "_telegram_note": "Only if you use the optional Telegram read. Set the two variables in an \"env\" block of settings.local.json (or your shell profile), e.g. \"env\": {\"TELEGRAM_PYTHON\": \"~/.venvs/telegram/bin/python\", \"TELEGRAM_SESSION_DIR\": \"~/.config/agentic-am-telegram\"}. Setup steps: the top of .scripts/telegram_read.py.",
   "spinnerTipsEnabled": true
 }

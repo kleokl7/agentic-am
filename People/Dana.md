@@ -11,11 +11,11 @@ last_verified: 2026-06-20
 
 ### Current Understanding
 
-Dana runs Acme's growth side and is the agency's day-to-day contact — quick to approve creative, slower on anything with a budget line because it goes to the founders. Prefers Telegram; reads the weekly usage-metrics recap closely and quotes it back.
+Dana runs Acme's growth side and is the agency's day-to-day contact: quick to approve creative, slower on anything with a budget line because it goes to the founders. Prefers Telegram; reads the weekly usage-metrics recap closely and quotes it back.
 
-**Works with:** [[Sam]] (only at renewal / escalation level)
-**Involved in:** [[Acme Protocol]] — approves KOL lists, receives the weekly recap, owns the clipping-spend answer
+**Works with:** [[Morgan]] (only at renewal / escalation level), [[Riley]]
+**Involved in:** [[Acme Protocol]] — approves KOL lists, receives the weekly recap, owns the clipping answer on the client side
 
 ### Timeline
 
-- 2026-06-20 — Approved the launch KOL list; confirmed receipt of the Q2 recap — *source: [[Acme Protocol weekly sync, 2026-06-20]]*
+- 2026-06-20 — Agreed the launch KOL shortlist (final list to her for sign-off); confirmed the launch for 2026-08-27; hinted at a Q4 extension — *source: [[Acme Protocol weekly sync, 2026-06-20]]*

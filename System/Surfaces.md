@@ -1,118 +1,127 @@
-# Surfaces — Slack, DM & Team Brain registry
+# Surfaces — Slack, DM, Telegram & client-brain registry
 
-`last_confirmed: YYYY-MM-DD` ← the Friday registry check bumps this; `lint vault` flags >7 days.
+`last_confirmed: 2026-06-24` · `client_brains_confirmed: 2026-06-24` ← the Friday sync bumps both dates; lint flags >7 days.
 
-> Every ID below is a placeholder (`C0XXXXXXXXX` / `U0XXXXXXXXX`) and the rows are a **fictional worked example** (Acme Protocol, Nova, Dana, Sam, Alex). Replace them with your real channels — see `SETUP.md` §3 for harvesting IDs.
+> Every ID below is a placeholder (`C0XXXXXXXXX` / `U0XXXXXXXXX` / `-100XXXXXXXXXX`) and the rows are a **fictional worked example** (Acme Protocol, Nova, Dana, Morgan, Riley). Replace them with your real surfaces — `SETUP.md` §3 shows how to harvest the IDs. The two OPTIONAL modules (Telegram, client-brain repos) and the standup sources can be deleted whole if you don't use them.
 
-Canonical list of every surface the fanout sweeps. **Read by ID, not by search.** Active tasks are not a surface here (`/Tasks.md` is read by the main thread). **Telegram** is read second-hand from the Team Brain (below), never via a Telegram MCP, and the system never posts to it; a client whose Brain pull is `off`/`stale` is an owned gap you relay yourself. Without a Brain, client Telegram is an owned gap for every client — say so in every coverage footer.
+Every surface the fanout sweeps. **Read by ID, not by search.** Tasks are not a surface here: the main thread reads `/Tasks.md`, and an optional secondary task app has its own module (`System/Task app.md`). Client Telegram, when set up, is read live and read-only ("Telegram chats" below), never posted to; a Desktop export is the fallback. Table cells are capped at 200 characters (lint); registry history lives in the Log.
 
 ## Slack tool rule
 
 - **Primary:** `[your-slack-mcp-server]`'s `slack_read_channel`.
-- **Fallback:** the account-linked Slack connector's `slack_read_channel`. Two or more Slack MCP servers may be exposed to a session, and **which one actually exposes the tool is environment state that changes between runs** — treat the tool name as state, not a fact.
-- **Never** an auth-gated server that fails headless — one such server once burned every shared-surface row on a single run.
-- Agent prompts carry both names with this order; each agent **reports which one worked** — that reporting is how a flip gets caught. When the exposed tool changes, update this block first.
+- **Fallback:** the account-linked Slack connector's `slack_read_channel`.
+- Two or more Slack MCP servers may be exposed to a session, and **which one exposes the tool is environment state that changes between runs**: re-read it every run. Agents carry both names, try the primary first, and report which worked; that report is how a flip gets caught. When the exposed tool changes, update this block first.
+- **Never** an auth-gated server that fails headless (one such server once burned every shared-surface row in a single run).
 
 ## Read rules
 
-- `slack_read_channel` with `channel_id=<ID>` + `oldest=<Unix epoch of last_run_ts>` (never ISO). DMs: the person's `user_id` as `channel_id`. `last_run_ts` is the newest *sweep-bearing* `/System/Log.md` entry (`System/CLAUDE.md` §3).
-- **Private channels are invisible to `slack_search_channels` by default** — that is why this registry exists. Any discovery search must pass `channel_types=public_channel,private_channel`.
-- Every row gets one state in the manifest — `✓ swept (N)` · `✗ read-OK-empty` · `⊘ read-FAILED (reason)` · `⊘ not-swept (reason)` · `⊘ no-channel`. **`read-FAILED` ≠ `empty`.** Failed read → retry once by ID → mark failed. Never fall back to search; never record a failed read as empty. The merge gate re-reads any failed row once before accepting it as a gap.
-- **Freshness:** mention-harvest every run (`<#CID|name>` refs not below → triage); **Friday confirmation** bumps `last_confirmed` and runs a **channel-discovery search** (`slack_search_channels`, both channel types, against each active client's name, its brand/product names and the bare term `internal`) cross-checked against the tables. *Coverage-incident lesson: in one real deployment six active client channels sat unregistered for up to eleven weeks — and the team's real coordination channel for three months — while every run reported a clean coverage gate, because the gate checked only the rows that existed and the "no channel yet" list was hand-maintained and never re-searched.* Channels are not reliably named after the client (a channel may carry the product or legal-entity brand) — search the brand names too. Discovery-by-search is safe *for discovery*; the private-channel bug only ever affected relying on search **instead of** reading by ID.
+- `slack_read_channel` with `channel_id=<ID>` + `oldest=<Unix epoch of last_run_ts>` (never ISO). DMs: the person's `user_id` as `channel_id`. `last_run_ts` is the newest sweep-bearing `/System/Log.md` entry (`System/CLAUDE.md` §2).
+- Private channels are invisible to `slack_search_channels` by default (that is why this registry exists); a discovery search must pass `channel_types=public_channel,private_channel`.
+- Every row gets one state in the manifest: `✓ swept (N)` · `✗ read-OK-empty` · `⊘ read-FAILED (reason)` · `⊘ not-swept (reason)`. **`read-FAILED` ≠ `empty`.** Failed read → retry once by ID → mark failed. Never fall back to search. The merge gate re-reads a failed row once before accepting it as a gap.
+- **Threads:** a top-level read misses in-window replies inside older threads. Where the tool allows, read threads carrying in-window replies; C3 and C9 take the later of the top-level and thread dates.
+- **Freshness:** mention-harvest every sync (`<#CID|name>` refs not registered → "Un-triaged"). The Friday sync bumps `last_confirmed` and runs channel discovery (both channel types; each active client's name and brand names; the bare term `internal`). Channels are not reliably named after the client (a channel may carry the product or legal-entity name), so search the brand names too. Discovery by search is safe for discovery; the private-channel bug only bites when search replaces the read by ID.
 
-## Team Brain — read surface (`[path-to-shared-brain]`) — OPTIONAL
+## Telegram chats
 
-> Delete this section (and `System/BrainSync.md`) if your team runs no shared client-brain repo.
+**OPTIONAL module.** Delete this section (and `.scripts/telegram_read.*`) if your clients don't talk to you on Telegram; client Telegram is then an owned gap, named in every coverage line.
 
-`brain_state_confirmed: YYYY-MM-DD` ← the Friday check re-verifies pull states and bumps this.
+The read runs through a Telethon login of `[your-telegram-account]` (session folder and Python venv set in the CONFIG block of `.scripts/telegram_read.py` or by env var). It reads; it never posts, and it does not mark messages read. Your own messages appear from your own handle.
 
-The team's shared client-brain (remote `[brain-remote]`, owned by `[brain owner]`); a runner ingests nightly — Telegram, Slack and recorder transcripts land as dated files under `clients/<slug>/sources/`. The only surface carrying client-side Telegram, and it lands your own call transcripts without you. It gets the same ✓/✗/⊘ accounting as a Slack channel. `System/BrainSync.md` governs what the vault writes back.
+- **Run:** the main thread runs `.scripts/telegram_read.sh --since <last_run_ts ISO>` once in pre-flight, before the fanout (allow rule in `.claude/settings.local.json`). It reads every row below by `chat_id` and writes one dump per chat plus `manifest.json` to `~/.cache/agentic-am-telegram/<YYYY-MM-DD-HHMM>/`, outside the vault. Each client agent reads its own dump.
+- **States:** `ok` with a count (0 = read-OK-empty) or `read-FAILED (reason)`, never collapsed. Exit 2 = the session is logged out: `protocol-incomplete: telegram — session not authorized`, C10 for every row, and a task for you to log in again. A denied run = `protocol-incomplete: telegram — <reason>`; then run the same command yourself with `!`.
+- **Discovery:** `manifest.json` → `unregistered` lists active groups not in this table. Name a client-looking one in the Log for triage; a new account still needs your word (`System/CLAUDE.md` §1).
+- **Fallback:** if the session read fails, a Telegram Desktop export of the chat (the `messages.html` inside its `ChatExport_YYYY-MM-DD` folder in your downloads, folder date ≥ `last_run_ts`) counts as the read.
 
-**Pull-first (blocking):** every report run's pre-flight runs `git -C [path-to-shared-brain] pull --rebase` before the fanout. Failed pull = `protocol-incomplete`; a tree that hasn't moved in >36h is a finding. If the Brain posts a daily status digest to a Slack channel (`#team-brain-updates` below), route its runner-degradation lines to C10 — the git-tree age check cannot see a runner that keeps committing while its ingest aborts.
+The script reads this table by its column order (Client | Chat | chat_id | Read | Note) and only takes rows whose `chat_id` is a number, so **the two placeholder rows below are ignored until you replace them with real ids** (a group id starts `-100`, a small group's is a shorter negative number).
 
-| Path | Who reads | What |
-|---|---|---|
-| `clients/<slug>/sources/telegram/` | per-client agent | nightly Telegram pull — client-side comms |
-| `clients/<slug>/sources/slack/` | per-client agent | second copy of Slack (live MCP read stays authoritative) |
-| `clients/<slug>/sources/meetings/` | per-client agent | recorder transcripts — the note auto-fill source (`System/CLAUDE.md` §9) |
-| `clients/<slug>/wiki/`, `delivery/` | on demand | other AMs' synthesis — read when a fact is contested, never copied, never task-extracted |
-| `clients/index.md` | main thread, once per run | daily agency snapshot; "Notable / reusable" column feeds L1 |
-| `clients/workspaces/[your-handle]/` | — | your push target, not a read source |
-
-Read files whose date ≥ `last_run_ts` (filename carries the date); return verbatim.
-
-### Client → Brain slug + pull state
-
-`on` = current within ~48h · `stale` = pulling but behind · `off` = no pull · `excluded` = removed by owner decision (a permanent owned gap, not a stalled pull — say so). **The slug is not the client name** (a Brain folder is often named for a product or legal entity) — resolve here, never guess; **never create a `clients/<your-name-for-it>/` folder from the vault side.**
-
-| Vault client | Slug | Telegram | Slack | Notes |
+| Client | Chat | chat_id | Read | Note |
 |---|---|---|---|---|
-| Acme Protocol | `acme-protocol` | ✅ on | ✅ on | *(example)* |
-| Nova | `nova` | ⚠️ stale (YYYY-MM-DD) | ✅ on | *(example)* Telegram behind — **owned gap, tracked as a `[>]` task on `[brain owner]`**; a stale pull nobody owns is where a client's "updates offline" message lands unread |
-| [a parked account] | `<slug>` | ⊘ none (`.gitkeep`) | ⊘ none | `wiki/` + `delivery/` may still be live — a folder whose `sources/` are placeholders but whose wiki is being rewritten is **not dormant**; that is how a re-engagement sits unseen |
-| [a blocked-unsigned account] | — | — | — | **No slug** — flag the missing destination to `[brain owner]`; its channels show as unmapped in the Brain's fetch report |
-| [Client C] | — | ⊘ off | ⊘ off | standby — no Brain folder; light tier |
-| [Agency internal] | `[agency]/` (not under `clients/`) | — | — | company brain (departments / services / people); read on demand, not swept |
-| [account led by another AM] | `<slug>` | ✅ | ✅ | **not yours** — do not sweep |
+| Acme Protocol | Acme Protocol <> [Your Agency] | `-100XXXXXXXXXX` | every sync | *(example)* Dana is the client voice; finance asks land here too. |
+| — | [a chat outside your book] | `-100XXXXXXXXXX` | skip | *(example)* known chat, not on the roster. |
 
-*Dropped on archive: list the slug + date here. Record the pull state at drop — an archive that removes the richest client-side surface on the book costs real visibility; say so.*
+`skip` rows are known chats outside the book: the script does not read them and discovery does not flag them. A client joining the roster flips its row to `every sync`. Name any active client that has no chat on this account below the table (a named gap, not a quiet one).
 
-**Coverage-gate rows:** each active client gets one Brain row per manifest — `✓ swept (N files)` / `✗ read-OK-empty` / `⊘ pull-off (client)` / `⊘ read-FAILED (reason)`. A client whose Telegram is `off`, `stale` or `excluded` carries that into the gate as a **named gap**.
+## Client brain repos — write targets
 
-## Agency-internal / cross-client coordination (`shared-slack-dms`)
+**OPTIONAL module.** Delete this section and `System/BrainSync.md` if your team keeps no per-client brain repos.
 
-Where senior tasking + cross-client signal lands (`System/CLAUDE.md` §9 senior-tasking exception).
+Private per-client repos owned by `[brain owner]`, each under its own `AGENTS.md`: screened raw sources with hashed manifests, cited knowledge pages, delivery trackers with stable ids, a dated `log/`, and a validator script. They are **write targets** for the sync (push procedure → `System/BrainSync.md`), **not a sweep surface**: read one on demand for history, never for a sync window, and never treat it as the truth for `/Tasks.md`.
+
+| Vault client | Repo | Local clone | Push | Note |
+|---|---|---|---|---|
+| Acme Protocol | `[brain-org]/acme-protocol-client-brain` | `~/[path-to-clones]/acme-protocol-client-brain` | every sync | *(example)* |
+| Nova | none | — | — | *(example)* no repo; skipped and named in the Log. |
+| [an offboarded client] | `[brain-org]/<client>-client-brain` | `~/[path-to-clones]/<client>-client-brain` | frozen | *(example)* final update pushed; read-only history from then. |
+
+`Push` is `every sync`, a set of days (e.g. `Mon, Wed, Fri`), or `frozen`. Record which account holds push rights and when you last checked it; the Friday sync confirms each repo is reachable and bumps `client_brains_confirmed`.
+
+**Telegram:** a client-brain push may carry the screened Telegram lines from that run's dump ("Telegram chats" above).
+
+## Standup sources — content calendar + pipelines
+
+Read-only sources for the per-client `### Standup` (`System/CLAUDE.md` §7a). `.scripts/standup.py` parses this section, so keep its shape: the `- Board:` line (board URL in backticks, then the token clause exactly as written) and a four-column table whose Kind is `calendar` or `newsroom`. A sync never writes to the calendar. Delete the section (and skip `standup.py`) if you have no content-calendar board; the standup then runs from the `**Daily standup**` cadence lines alone.
+
+- Board: `https://your-calendar-board.example` · token: `BOARD_API_TOKEN` in `~/[your-board-project]/.env.local` (read in place, never copied or printed) · card link: `<board>/p/<project_id>/a/<card_id>`
+
+| Vault client | Source | Kind | Id or state file |
+|---|---|---|---|
+| Acme Protocol | Acme Protocol | calendar | [calendar-project-id] |
+| Acme Protocol | Acme daily report | newsroom | ~/[your-pipeline]/pipeline/state/last_ping.json |
+
+A `calendar` row is one project on your content-calendar board (`[your-calendar-board]`), by its project id. A `newsroom` row is any automated daily pipeline that writes a last-ping state file linking that day's report (a newsroom is one example); it gives the day's report link only when the stamp is that day's. A new calendar project for a client → one row here, in the same edit as its cadence lines. The Friday registry confirmation reads `standup.py`'s `unregistered` list (live board projects with no row here): a project of an active client gets its row; other AMs' projects stay off.
+
+## Agency-internal channels (`shared-slack-dms`)
+
+Where senior tasking and cross-client signal land (`System/Schemas.md` "Ownership").
 
 | Channel | channel_id | Type | Note |
 |---|---|---|---|
-| **#account-managers** | C0XXXXXXXXX | private | **The AM coordination channel** — you are @-mentioned by name here; a missed sweep means missed directives. Sweep every run |
-| #team-brain-updates | C0XXXXXXXXX | public | *(only with a Team Brain)* the runner's daily status digest. Route `channel-stale` / `aborted` lines to C10 |
-| #general | C0XXXXXXXXX | public | |
+| **#account-managers** | C0XXXXXXXXX | private | The AM coordination channel; you are @-mentioned here. Sweep every run. |
+| #general | C0XXXXXXXXX | public | company-wide asks land here (Ownership table) |
 | #marketing | C0XXXXXXXXX | public | |
-| #sales-closing | C0XXXXXXXXX | public | live deal loops land here — critical (new accounts arrive here first, sometimes before anyone tells you) |
+| #sales-closing | C0XXXXXXXXX | public | live deal loops; new accounts appear here first |
+| #announcements | C0XXXXXXXXX | public | company OOO + announcements; an OOO here explains an unanswered senior |
 
-Not found / never existed (do not treat as live): list channel names from old prompts or catalogues that search cannot find, so nobody re-adds them. A coordination channel can be **archived upstream** without anyone telling you (its reminder bots simply stop firing) — move the row to the archived list and record what superseded it.
-
-## Standby client — not swept
-
-Re-add to the sweep only if the client reactivates. The light-tier agent reads only what the roster's Status column says.
-
-| Channel | channel_id |
-|---|---|
-| #client-c-general | C0XXXXXXXXX |
+Not found / never existed: list channel names from old prompts that search cannot find, so nobody re-adds them. A coordination channel can be archived upstream without notice (its bots simply stop); move the row to "Archived" with what superseded it.
 
 ## Per active client
 
-Most clients have a single `-internal` channel; client-facing conversation is on Telegram or in a client-side Slack Connect channel. Register the channels that are real — don't assume a `#[client]-general` exists.
+Most clients have one agency-side `-internal` channel; the client conversation runs on Telegram or in a Slack Connect channel. Register the channels that are real; don't assume a `#[client]-general` exists.
 
 | Client | Channel | channel_id | Type | Note |
 |---|---|---|---|---|
-| Acme Protocol | #acme-internal | C0XXXXXXXXX | private | agency-side |
-| Acme Protocol | **#acme-external** | C0XXXXXXXXX | private (Slack Connect) | **Client-side** — Dana posts here directly. A readable client-side channel makes C9 **verifiable**; without one, C9 is `unverifiable`, never `clear` |
-| Nova | #nova-internal | C0XXXXXXXXX | public | |
+| Acme Protocol | #acme-internal | C0XXXXXXXXX | private | *(example)* agency-side |
+| Acme Protocol | **#acme-external** | C0XXXXXXXXX | private (Slack Connect) | *(example)* client-side, Dana posts here; makes C9 verifiable (without one, C9 is `unverifiable`, never `clear`) |
+| Nova | #nova-internal | C0XXXXXXXXX | public | *(example)* Riley leads the account |
 
-**No Slack channel yet:** *(list active clients with no registered channel here — and re-verify each by search every Friday.)* A registered internal channel does **not** close the client-comms gap when the client actually talks on Telegram; that stays an owned gap until a Brain pull or a Slack Connect channel covers it.
+**No Slack channel yet:** list active clients with no registered channel, and re-search each on Friday. A multi-person group DM is not a channel and no discovery will surface it: register it here by its id with a note. A registered internal channel does not close the client-comms gap when the client talks on Telegram.
 
-**New accounts:** an account handed to you draws a per-client agent **only once you confirm it is yours**; until then read its channel once as a discovery pass, not as a fanout row. A `blocked-unsigned` account stays on the light tier because of its status, not because ownership is unclear.
+**New accounts:** an account handed to you draws a per-client agent only once you confirm it is yours (`System/CLAUDE.md` §1); until then read its channel once as discovery, not as a fanout row. `light` roster rows keep their registered channel; the shared light agent reads it.
+
+## Un-triaged (surfaced, not swept)
+
+Channels found by mention-harvest, discovery or a forwarded permalink, not yet registered or ruled out. Each row owes a disposition at the Friday pass: register, rule out, or keep with a reason.
+
+| Channel | channel_id | Found | Disposition owed |
+|---|---|---|---|
+| `[name unknown]` | C0XXXXXXXXX | 2026-06-24 | *(example)* permalink in a forwarded message; `channel_not_found` twice, so private to others or gone. Ask the forwarder, or drop. |
 
 ## Archived (skip in sweeps)
 
-List archived-client channels here with the ID, the archive date and who leads the account now — don't delete, it's history. Spell out **both** names when a channel is named for a brand other than the vault's client name (that mismatch is why keyword discovery misses channels). Take one **final closing read** on the archive run and record it. Other `*-internal` channels in a shared workspace belong to other AMs' accounts — ignore.
+List archived-client channels with the ID, the archive date and who leads the account now; never delete, it's history. Spell out both names when a channel is named for a brand other than the vault's client name. Take one final closing read on the archive run and record it. Other `*-internal` channels in a shared workspace are other AMs' accounts.
 
-| Channel | channel_id | Archived | Note |
-|---|---|---|---|
-| #[archived-client]-internal | C0XXXXXXXXX | YYYY-MM-DD | *(example)* book change, not churn — [teammate] leads it now |
+`#[archived-client]-internal` C0XXXXXXXXX (2026-06-24, *example*: book change, not churn; [teammate] leads it now)
 
 ## DMs (read by `user_id` as `channel_id`)
 
-Material decisions land in DMs routinely — **never deferrable.**
+Material decisions land in DMs routinely; never deferrable.
 
 | Person | user_id | Sweep | Note |
 |---|---|---|---|
-| Sam (leadership) | U0XXXXXXXXX | ✓ | directives |
-| Alex (co-lead) | U0XXXXXXXXX | ✓ | shared accounts — read-verified YYYY-MM-DD |
-| [finance] | U0XXXXXXXXX | ✓ | invoices, payment chases; an empty read costs nothing |
-| Dana (client-side, Slack Connect) | U0XXXXXXXXX | ✓ | *(example)* a live Slack Connect DM resolves via `user_id` — the only direct client DM on the book; sweep every run |
-| [teammate] | U0XXXXXXXXX | candidate | id harvested, thread not yet verified active — confirm before sweeping |
+| Morgan (leadership) | U0XXXXXXXXX | ✓ | directives |
+| Riley (co-lead) | U0XXXXXXXXX | ✓ | shared accounts |
+| [finance] | U0XXXXXXXXX | ✓ | contracts, invoices, payment chases |
+| Dana (client-side, Slack Connect) | U0XXXXXXXXX | ✓ | *(example)* a Slack Connect DM resolves by `user_id`; the only direct client DM on the book |
+| [teammate] | U0XXXXXXXXX | candidate | id harvested, thread not yet verified active |
 
-Mark a row ✓ only from evidenced DM activity (a real read that returned history). Drop a row when confirmed not an active thread or when the person leaves the team (record the date); re-add if a trail reappears. **A candidate row costs nothing to read and everything to leave unverified** — a client's invoice-routing instruction once sat six days unread in a DM still marked "candidate." Candidates are confirmed or dropped at the Friday pass.
+Mark a row ✓ only from evidenced DM activity (a real read that returned history). Drop a row when it proves inactive or the person leaves (record the date); re-add it if a trail appears. A candidate row costs nothing to read and everything to leave unverified: confirm or drop candidates at the Friday pass.

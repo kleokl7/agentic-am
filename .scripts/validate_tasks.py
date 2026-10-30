@@ -15,8 +15,8 @@ Usage:
 Exit codes: 0 = no structural errors · 1 = errors (or warnings with
 --strict-warnings) · 2 = invocation/file error.
 
-Schema constants below (buckets, states, tags, empty marker) mirror
-System/Schemas.md "Task format + tags" — change them there first, then here.
+Schema constants below (buckets, states, tags, empty marker, the context contract)
+mirror System/Schemas.md "Task format + tags" — change them there first, then here.
 """
 
 from __future__ import annotations
@@ -42,6 +42,11 @@ ALLOWED_BUCKETS = {
     "Backlog",
 }
 EMPTY_MARKER = "No outstanding tasks"
+# `## Brief` may head the Brief callout so it folds in Obsidian. Its lines are ignored.
+BRIEF_HEADING = "Brief"
+# `### Standup` heads a client's daily standup (CLAUDE.md §7a): the team's message for
+# the day, not a bucket. Its lines are skipped; a checkbox inside it is an error.
+STANDUP_HEADING = "Standup"
 ALLOWED_STATUSES = {" ", "/", ">", "x"}
 ALLOWED_TAGS = {"waiting", "upsell", "deliverable"}
 PRIORITY_MARKERS = ("⏫", "🔺", "🔼", "🔽", "⏬")
@@ -58,9 +63,11 @@ CHECKS = {
     "priority": "priority marker count",
     "tags": "task tag catalogue",
     "waiting": "waiting-state contract",
+    "deliverable": "#deliverable trackers stay [ ]",
     "bucket": "date/status bucket placement",
     "duplicates": "probable open-task duplicates",
     "context": "separate indented context bullets",
+    "context_contract": "context bullet length, count and bold placement",
     "recurrence": "recurring occurrence continuity",
     "empty": "empty-client markers",
 }
@@ -69,9 +76,23 @@ H2_RE = re.compile(r"^##\s+(.+?)\s*$")
 H3_RE = re.compile(r"^###\s+(.+?)\s*$")
 TASK_RE = re.compile(r"^- \[(.)\]\s+(.+?)\s*$")
 NESTED_TASK_RE = re.compile(r"^(\s+)- \[(.)\]\s+(.+?)\s*$")
+# Any list marker Obsidian Tasks reads as a checkbox (`-`, `*`, `+`, `1.`, `1)`), for the
+# standup check: a hand-typed `* [ ]` there is still a phantom task.
+ANY_CHECKBOX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[.\](?:\s|$)")
 TAG_RE = re.compile(r"(?<![\w/])#([A-Za-z][A-Za-z0-9_/-]*)")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 METADATA_START_RE = re.compile(r"\s(?:⏫|🔺|🔼|🔽|⏬|📅|⏳|🛫|✅|❌|➕|🔁|🆔|⛔)")
+
+# The context contract (System/Schemas.md "Task format + tags"). Context per task
+# grew about fivefold over a few months under a prose-only rule, so length, count and
+# bold placement are checked here.
+# All three are warnings: a deliberate exception stays possible via a disposition.
+CONTEXT_MAX_CHARS = 200
+CONTEXT_MAX_BULLETS = 2
+BOLD_OPENS_WITHIN_WORDS = 2
+CONTEXT_BULLET_RE = re.compile(r"^\s+-\s+(?!`)(.*)$")
+ORIGIN_BULLET_RE = re.compile(r"^Since\b")
+BOLD_SPAN_RE = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
 
 
 @dataclass
@@ -162,13 +183,19 @@ class Validator:
         current_bucket: str | None = None
         current_task: Task | None = None
         seen_clients: set[str] = set()
+        in_standup = False
 
         for number, line in enumerate(self.lines, start=1):
             h2 = H2_RE.match(line)
             if h2 and not line.startswith("###"):
+                in_standup = False
                 current_task = None
-                current_client = h2.group(1).strip()
                 current_bucket = None
+                if h2.group(1).strip() == BRIEF_HEADING:
+                    # The Brief's own section, not a client: its callout lines are ignored.
+                    current_client = None
+                    continue
+                current_client = h2.group(1).strip()
                 if current_client in seen_clients:
                     self.add(
                         "error",
@@ -190,6 +217,19 @@ class Validator:
                 current_task = None
                 bucket = h3.group(1).strip()
                 current_bucket = bucket
+                in_standup = bucket == STANDUP_HEADING
+                if in_standup and current_client is not None:
+                    seen = self.clients[current_client]["buckets"]
+                    assert isinstance(seen, set)
+                    if seen & ALLOWED_BUCKETS:
+                        self.add(
+                            "warning",
+                            "structure",
+                            "STANDUP_PLACEMENT",
+                            number,
+                            f"`### Standup` under {current_client} sits below a task bucket.",
+                            "Move the block to the top of the section, above the first bucket.",
+                        )
                 if current_client is None:
                     self.add(
                         "error",
@@ -200,7 +240,7 @@ class Validator:
                         "Place the bucket below a `## Client` heading.",
                     )
                     continue
-                if bucket not in ALLOWED_BUCKETS and bucket != EMPTY_MARKER:
+                if bucket not in ALLOWED_BUCKETS and bucket not in (EMPTY_MARKER, STANDUP_HEADING):
                     self.add(
                         "error",
                         "structure",
@@ -225,6 +265,22 @@ class Validator:
                     empty = self.clients[current_client]["empty"]
                     assert isinstance(empty, list)
                     empty.append(number)
+                continue
+
+            if in_standup and line.strip().rstrip(".") == EMPTY_MARKER:
+                # The empty marker belongs to the section, not to the team's message:
+                # it ends the block and is counted below.
+                in_standup = False
+            if in_standup:
+                if ANY_CHECKBOX_RE.match(line):
+                    self.add(
+                        "error",
+                        "structure",
+                        "STANDUP_CHECKBOX",
+                        number,
+                        "A checkbox sits inside a `### Standup` block.",
+                        "Standup lines are plain bullets; keep tasks in the date buckets.",
+                    )
                 continue
 
             task_match = TASK_RE.match(line)
@@ -332,6 +388,16 @@ class Validator:
                 "Remove them or add them to `System/Schemas.md` through a schema update.",
             )
 
+        if "deliverable" in task.tags and task.status in {"/", ">"}:
+            self.add(
+                "warning",
+                "deliverable",
+                "DELIVERABLE_STATE",
+                task.line,
+                f"`#deliverable` tracker carries `[{task.status}]`; trackers are `[ ]` only (awareness rows).",
+                "Set the state to `[ ]` and record progress or the blocker in a context bullet.",
+            )
+
         if task.status == ">":
             if "waiting" not in task.tags:
                 self.add(
@@ -386,6 +452,94 @@ class Validator:
                 f"Task is in `{task.bucket}` but its status/date resolves to `{expected}`.",
                 f"Move it to `### {expected}` without changing its task text.",
             )
+
+        self._validate_context_contract(task)
+
+    def _validate_context_contract(self, task: Task) -> None:
+        """Check the context contract on a task's plain (non-backtick) context bullets.
+
+        Backtick bullets are the user's input channel and are exempt from all three
+        checks. A task with no context bullets is fine; standing recurring work
+        routinely carries none.
+        """
+        bullets: list[tuple[int, str]] = []
+        for number, line in task.body:
+            match = CONTEXT_BULLET_RE.match(line)
+            if match is None:
+                continue
+            text = match.group(1).strip()
+            if not text:
+                continue
+            bullets.append((number, text))
+
+        if len(bullets) > CONTEXT_MAX_BULLETS:
+            self.add(
+                "warning",
+                "context_contract",
+                "CONTEXT_BULLET_COUNT",
+                bullets[CONTEXT_MAX_BULLETS][0],
+                f"Task carries {len(bullets)} context bullets; the contract allows "
+                f"{CONTEXT_MAX_BULLETS} (state, then `Since <date> —` origin).",
+                "Fold the new fact into the state bullet rather than appending a third.",
+            )
+
+        for number, text in bullets:
+            if len(text) > CONTEXT_MAX_CHARS:
+                self.add(
+                    "warning",
+                    "context_contract",
+                    "CONTEXT_TOO_LONG",
+                    number,
+                    f"Context bullet is {len(text)} characters; the cap is "
+                    f"{CONTEXT_MAX_CHARS} including the Source clause.",
+                    "Move the detail to its canonical home (CLAUDE.md §13) and link to it.",
+                )
+
+            spans = BOLD_SPAN_RE.findall(text)
+            is_origin = ORIGIN_BULLET_RE.match(text) is not None
+
+            if len(spans) > 1:
+                self.add(
+                    "warning",
+                    "context_contract",
+                    "BOLD_PLACEMENT",
+                    number,
+                    f"Context bullet carries {len(spans)} bold spans; the contract wants "
+                    "at most one.",
+                    "Bold only the single fact that drives priority.",
+                )
+                continue
+
+            # Bold is the scan layer for the state bullet. The `Since <date> —` origin
+            # bullet is deliberately quiet, so it alone is exempt from both bold rules.
+            if is_origin:
+                continue
+
+            if not spans:
+                self.add(
+                    "warning",
+                    "context_contract",
+                    "BOLD_PLACEMENT",
+                    number,
+                    "State bullet carries no bold span; it must open on the fact that "
+                    "drives priority.",
+                    "Bold the state and next move, or mark this bullet as the "
+                    "`Since <date> —` origin.",
+                )
+                continue
+
+            before = text[: text.index("**")]
+            leading_words = len(before.split())
+            if leading_words >= BOLD_OPENS_WITHIN_WORDS:
+                self.add(
+                    "warning",
+                    "context_contract",
+                    "BOLD_PLACEMENT",
+                    number,
+                    f"Bold span opens after {leading_words} words; the state bullet "
+                    "must open on its bold, or after one leading word at most.",
+                    "Move the date inside the sentence or onto the `Source:` clause.",
+                )
 
     def _extract_dates(self, task: Task) -> None:
         for name, emoji in DATE_FIELDS.items():
@@ -469,10 +623,10 @@ class Validator:
     def _expected_bucket(self, task: Task) -> str | None:
         if not task.open:
             return None
-        if task.status in {"/", ">"}:
-            return "Today"
         if "deliverable" in task.tags:
             return "Backlog"
+        if task.status in {"/", ">"}:
+            return "Today"
         if "waiting" in task.tags and task.status == " ":
             return "Backlog"
 

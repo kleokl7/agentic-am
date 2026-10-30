@@ -6,36 +6,39 @@ last_updated: 2026-06-24
 
 # Nova — Deliverables
 
-> **Fictional worked example** (the second client, PM role). Minimal on purpose — copy `Acme Protocol/Deliverables/Deliverables.md` for the full shape. Delete with the scaffold.
+> **Fictional worked example** (a support account: [[Riley]] leads, you own the community workstream). Minimal on purpose; copy `Acme Protocol/Deliverables/Deliverables.md` for the full shape. Delete with the scaffold.
 
 ## Scope
-- Site build — three workstreams (site, content, community) — launch 2026-07-15
-- Weekly PM board + access checklist + call scheduling
+*Riley's account. Your named contribution is the community workstream; the site and content items are watch, not tasks.*
+- Community — Discord + Telegram moderation plan and weekly community report — yours
+- Site build — Riley's team — launch 2026-07-15
+- Content — Riley's team — launch-week teaser cadence (three teasers → reveal thread)
 
 ## Contract & terms
-Project fee: $X · Term: 2026-05-01 → 2026-07-31 · KPIs: launch date held, community growth.
+Project fee: `$X` · `term_start: 2026-05-01` · `term_end: 2026-07-31` · KPIs: launch date held, community growth.
 
 ## Spend
-*External costs + held client budgets, evidence-based. Last reconciled: 2026-06-20.*
-- none recorded yet
+*External costs + held client budgets, evidence-based. Last reconciled: 2026-06-19.*
+- none recorded
 
 ## Delivery log
 | Date | Deliverable | Source |
 |---|---|---|
-| 2026-06-19 | Launch-week teaser cadence (three teasers → reveal thread) | Nova weekly (plain text — no note) |
+| 2026-06-19 | Launch-week teaser cadence approved (Riley's team) | Nova weekly call (no note on file) |
+| 2026-06-17 | Community moderation plan | Slack, client channel |
 
 ## Notes
-Open money loop: none.
+- Open money loop: none.
 
 ## Trajectory
 arc: steady   ·   as-of: 2026-06-24   ·   confidence: confirmed
-- Through — **launch 2026-07-15**, term ends 2026-07-31.
-- After — [confirm: post-launch retainer — not yet discussed]
+- Through — the launch on 2026-07-15 inside the term (`term_end: 2026-07-31`).
+- After — [confirm: post-launch retainer; not discussed yet]
 
 ## Health
 status: 🟢   ·   last_assessed: 2026-06-24
-- Last positive client signal: 2026-06-19 — teaser cadence approved
+- Last positive client signal: 2026-06-19 — the founder approved the teaser cadence
 - Last friction / unresolved ask: none
 - Open money loop: none
-- Last client-side contact: 2026-06-23 — weekly call
-- One-line read: on track.
+- Last client-side contact: 2026-06-23 — the day-to-day contact, weekly call
+- One-line read: 🟢: on track; Riley holds the relationship.
