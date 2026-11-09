@@ -100,7 +100,13 @@ Most clients have one agency-side `-internal` channel; the client conversation r
 
 ## Un-triaged (surfaced, not swept)
 
-Channels found by mention-harvest, discovery or a forwarded permalink, not yet registered or ruled out. Each row owes a disposition at the Friday pass: register, rule out, or keep with a reason.
+Channels found by mention-harvest, discovery or a forwarded permalink, not yet registered or ruled out. **A row waits 14 days at most** (rows once waited for months on "register or rule out", with no step that forced the call). At the Friday pass each row older than that is read once by ID and decided:
+
+- dead, unreadable, a duplicate, or another AM's account → the Archived list, with its reason;
+- a live agency-internal channel → one line in the weekly digest that asks you, with what the channel holds; Archived if you say no or do not answer by the next Friday;
+- a channel that would add a client → one `Decide:` task, because a new account needs your word (`System/CLAUDE.md` §1).
+
+**Claude never registers a channel on its own judgment:** a registered channel is read on every sync and feeds your reports, so the call is yours. A channel you ruled out is named in Archived with "ruled out" and is not raised again from a mention-harvest. Lint fails a row past 14 days (**un-triaged aging**).
 
 | Channel | channel_id | Found | Disposition owed |
 |---|---|---|---|

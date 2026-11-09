@@ -65,7 +65,7 @@ The sync reads Slack **by channel ID**, not by search (private channels are invi
   1. Connect the app's MCP server (step 8) and allow its read and write tools.
   2. In the app, create one project for this work and **one label per client**, in board-rank order; add the state labels (`waiting`, `deliverable`, `upsell`) and the filter view the module describes.
   3. In `System/Task app.md`, set `status: on`, `app:`, and `project_id:`.
-  4. Run `pull task app` once. From then on every sync pulls your app actions (completions, date moves, comments, new tasks) into `Tasks.md`, and every task any run creates goes to the app in the same run.
+  4. Run `pull task app` once. From then on every sync pulls your app actions (completions, date moves, comments, new tasks) into `Tasks.md`, and every task any run creates goes to the app in the same run; its ID lands in `System/Task app map.md`, which runs look up by grep.
 
   You can switch back at any time: set `status: off`. The vault board is complete either way.
 
@@ -96,7 +96,7 @@ The example board is frozen at **2026-06-24**, so pass that date where a script 
 
 ```
 python3 .scripts/validate_tasks.py --date 2026-06-24     # 0 errors on the scaffold board
-python3 .scripts/lint.py                                 # prints its sections, exit 0
+python3 .scripts/lint.py --date 2026-06-24               # prints its sections, exit 0 (the sync adds --write to replace System/Vault hygiene.md)
 python3 .scripts/rotate.py --dry-run                     # nothing to rotate yet
 python3 -m unittest discover -s .scripts/tests           # all pass
 ```

@@ -29,7 +29,7 @@ Todoist is the worked example below. Any app with an MCP connector that can read
   - **Leave out everything that serves only the vault:** message numbers, call timecodes, ledger ids (`(#N)`), channel slugs, `Source:` clauses, `[[ ]]` links, and relative words like "today" (the entry's date carries the time). Name the place in plain words instead ("in the client group", "on the weekly call").
   - The references stay in `Tasks.md`, which keeps its own two-bullet format (`System/CLAUDE.md` §3).
   - **A context update adds a new dated entry at the top;** it never rewrites the older entries. Keep about the four newest; drop the oldest middle entries before the origin line.
-- `Tasks.md` carries no app IDs on its lines; the ID map below links them.
+- `Tasks.md` carries no app IDs on its lines; the ID map (`System/Task app map.md`) links them.
 
 ## Direction
 
@@ -46,13 +46,13 @@ You may act in either place. The vault stays the record: after a sync, the app n
 | Changes priority | the priority marker per "Setup" |
 | Adds a comment | a backtick bullet under the task, verbatim: `` - `<comment>` ``; then the overrides apply (`System/CLAUDE.md` §10: Done, Moved to, Not mine, Waiting on …) |
 | Adds or removes `waiting` / `deliverable` | `#waiting` / `#deliverable` on the line |
-| Adds a task | a new task in the section its client label names, `📅` from the app; add its ID to the map |
+| Adds a task | a new task in the section its client label names, `📅` from the app; add its ID to the map file |
 | Deletes a task | remove it from `Tasks.md`; treat it as `Not a task` for the 30-day dedup |
 | Edits title or description | copy the title; a description edit is lost on the next bullet-1 rewrite, so use comments to talk to the vault |
 
 ### Vault → app (so the two stay duplicates)
 
-- **Every task any run creates** (sync, execution, `process`, ad-hoc) goes to the app in the same run, with its client label, priority, due and description, and its ID joins the map. A run that writes a task and skips the app is `protocol-incomplete: task app — <task> not pushed`.
+- **Every task any run creates** (sync, execution, `process`, ad-hoc) goes to the app in the same run, with its client label, priority, due and description, and its ID joins the map file. A run that writes a task and skips the app is `protocol-incomplete: task app — <task> not pushed`.
 - **A bullet-1 rewrite** adds a new dated entry at the top of the app description (format above), a day-count refresh included.
 - **A task the vault closes** (backtick `Done`, a delivery event) is completed in the app.
 - Nothing else is pushed: board order, buckets and the Brief stay vault-only.
@@ -60,8 +60,8 @@ You may act in either place. The vault stays the record: after a sync, the app n
 ## Pull procedure (every sync, before Ingest; also on "pull task app")
 
 1. Read the app's activity from `last_pull_utc` to now for the project, all event types, paginated to the end (Todoist: `find-activity`). Then the comments for the same window (`find-activity` with `objectType: comment`).
-2. For each event, look up the task ID in the map and apply the "App → vault" table. An ID not in the map with `added` = a new task from you.
-3. Cross-check: list the project's open tasks (all pages; Todoist: `find-tasks`) against the map's open IDs. An open vault task whose ID is missing from the app and has no event = flag it in chat, never guess.
+2. For each event, look up the task ID in `System/Task app map.md` with grep and apply the "App → vault" table. An ID not in the map with `added` = a new task from you.
+3. Cross-check: list the project's open tasks (all pages; Todoist: `find-tasks`) against the open tasks on the board, by count and by title (`N open = N on the board`). An open vault task with no match in the app and no event = flag it in chat, never guess.
 4. Set `last_pull_utc` to the read time. Name the pull in the Log entry: `task app: N events · N completions · N comments · N new · N date moves`.
 5. A failed or denied read = `protocol-incomplete: task app — <reason>` in the Log and a line in the Brief. Never a silent pass.
 
@@ -75,13 +75,10 @@ The Friday sync checks the week from the Log entries and chat:
 - comments that did not reach `Tasks.md`, and completions or date moves that drifted;
 - tasks a run created that never reached the app;
 - reads that failed on the activity-history limit;
-- open IDs in the map that are closed in the vault, or the reverse.
+- a task open in the app and closed in the vault, or the reverse (the count-and-title cross-check).
 
 Each drift found is fixed in the same run and named in the Log entry.
 
 ## ID map
 
-One row per task pushed to or copied from the app, grouped by the run that added it (newest group last). Closed tasks are listed by ID under the run that closed them, then dropped once they are 14 days old.
-
-| App ID | Section | Task |
-|---|---|---|
+The map lives in its own file, `System/Task app map.md`, so this file stays small: the orchestrator loads the rules on every run that touches a task, and a map of a few hundred rows would ride along each time. **Look IDs up with grep; never load the map in full.** New rows go at its bottom, under a line that names the run. A closure, a retitle or a reopen is a dated line below the tables.

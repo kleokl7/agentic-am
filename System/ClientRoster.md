@@ -12,7 +12,7 @@ Canonical home for client **status**, **sweep tier**, **thresholds**, your **rol
 | `light` | the shared light agent: registered channel + new notes; escalates on any signal | none | parked · blocked-unsigned · no engagement |
 | `archived` | none | none | listed below |
 
-**Role** is free text: what you do on the account. **Thresholds follow the role:** lead **3 / 5 / 2** · non-lead **7 / 10 / 3** · internal **off / 7 / off** (silence / blocker / reply, in days; `off` = the condition does not apply). Retier in the same edit as a role change. **Msgs** = message-scoped: you hold client-facing comms and get Client + Team blocks in the weekly digest. **Push** = client-brain repo push (optional module: `System/BrainSync.md`; registry in `System/Surfaces.md`).
+**Role** is free text: what you do on the account. **Thresholds follow the role:** lead **3 / 5 / 2** · non-lead **7 / 10 / 3** · internal **off / 7 / off** (silence / blocker / reply, in days; `off` = the condition does not apply). Retier in the same edit as a role change. **Msgs** = message-scoped: you hold client-facing comms and get Client + Team blocks in the weekly digest. **Push** = client-brain repo push (optional module: `System/BrainSync.md`; registry in `System/Surfaces.md`). **Focus** = what the client is, the shape of the engagement and its folder. It holds no live state ("unanswered", "unsigned", "waiting on"): that goes stale here, and its home is `Deliverables.md` Trajectory.
 
 **A narrowed role never narrows the sweep.** Support scope, a single deliverable, a parked arc all keep their agent; silence is bought with `red-accepted:` in Health, never by loosening the tier (`System/CLAUDE.md` §1).
 

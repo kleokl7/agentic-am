@@ -242,7 +242,7 @@ No outstanding tasks.
 
 ### Backlog
 
-- [/] BD dashboard #deliverable
+- [/] BD dashboard #deliverable 🔼
     - **Owner: [[Riley]].** Building the first view. Source: test
 """
         )
@@ -439,6 +439,37 @@ No outstanding tasks.
         codes = {finding["code"] for finding in payload["warnings"]}
         self.assertNotIn("BOLD_PLACEMENT", codes)
         self.assertEqual(payload["errors"], [])
+
+    def test_open_task_without_a_priority_is_warned(self) -> None:
+        # Every open task carries one priority level. A done task is exempt.
+        _, payload = run_validator(
+            """## [Agency internal]
+
+### Today
+
+- [ ] Answer Morgan on the seat count 📅 2026-08-25
+- [ ] Send the plan to Riley 🔼 📅 2026-08-25
+- [x] Old item 📅 2026-08-25 ✅ 2026-08-25
+"""
+        )
+        missing = [f for f in payload["warnings"] if f["code"] == "PRIORITY_MISSING"]
+        self.assertEqual(len(missing), 1)
+        self.assertEqual(missing[0]["check"], "priority")
+
+    def test_title_over_the_cap_is_warned(self) -> None:
+        long_title = "Answer Dana on the navigation proposal " + "with every label and tab " * 3
+        _, payload = run_validator(
+            f"""## Acme Protocol
+
+### Today
+
+- [ ] {long_title.strip()} #waiting 🔼 📅 2026-08-25
+    - **Waiting on [[Riley]].** Source: test
+- [ ] Short title 🔼 📅 2026-08-25
+"""
+        )
+        codes = [f["code"] for f in payload["warnings"]]
+        self.assertEqual(codes.count("TITLE_TOO_LONG"), 1)
 
 
 if __name__ == "__main__":

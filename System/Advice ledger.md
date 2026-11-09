@@ -2,6 +2,8 @@
 
 One row per idea, coaching note, upsell, nudge or call-out ever offered in a Brief or weekly digest (spec → `System/Intelligence.md`). **The dedup + follow-through store: check before writing any 💡 line; update on every response from you and at every done-sweep that closes a linked task.** States: `open` → `taken` / `declined` / `expired` / `superseded` (a `closed <date>` state marks an account archived under the row). Open >14 days → expired on the next weekly. Append-only ids — never renumber, never reuse.
 
+**Live rows only.** This table keeps every `open` row, every `declined` row (a decline blocks a re-offer for good) and every row offered in the last 30 days. The Friday pass moves the rest to `/Archive/Advice ledger archive.md`, same columns, ids unchanged; grep that file by client before an old idea is offered again. The next id is the highest id in either file plus one.
+
 **Rows are dedup keys, not stories — ≤200 characters each, lint-enforced.** Closure detail lives in the Log entry that closed the row. Columns: `#` (the id a 💡 line cites as `*(#N)*`) · `Offered` (`YYYY-MM-DD`) · `Client` (the `## [Client]` it was offered against; `[Agency internal]` for agency-level advice; `(×N)` when one row spans several clients) · `Lens` (a tag from `System/Intelligence.md`) · `Advice (short)` (with Client + Lens, the dedup key; no `|` inside it) · `State` · `Next` (the check-back gate: a date, an event, or `Brief` while it is live there).
 
 > The three rows below are a **fictional worked example** (clients **Acme Protocol** / **Nova**, leadership **Morgan**). Delete them before your first sync; the header and the table stay.

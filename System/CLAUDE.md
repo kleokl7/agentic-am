@@ -10,8 +10,8 @@ Orchestrator. This file lives at `System/CLAUDE.md`; the root `CLAUDE.md` is a o
 | `process meeting notes`, `process inbox` | `System/Templates.md` + `System/Aliases.md` |
 | Any Ingest, entity write, execution orient | `System/Aliases.md` |
 | `lint vault`, `review schema`, schema or tag drift | `System/Schemas.md` |
-| `sync`, `pull task app`, and any run that adds or changes a task — **only when `System/Task app.md` says `status: on`** (optional module) | `System/Task app.md` |
-| `push brain`, the client-brain step of every sync — **optional module** | `System/BrainSync.md` |
+| `sync`, `pull task app`, and any run that adds or changes a task — **only when `System/Task app.md` says `status: on`** (optional module) | `System/Task app.md` (the rules). IDs: grep `System/Task app map.md`; never load the map in full |
+| `push brain`, the client-brain step of the day's first sync on a push day — **optional module** | `System/BrainSync.md` |
 | Client, role, tier or threshold lookup | `System/ClientRoster.md` |
 | Any fanout, Slack read, Telegram read or client-brain push | `System/Surfaces.md` |
 | `work on [task]`, draft / produce / prepare, marketing skills | `System/Execution.md` |
@@ -43,18 +43,18 @@ Two standing rules:
 | `/People/` + `/Companies/` | Entity graph: Current Understanding + append-only Timeline. |
 | `/[Client]/Meeting notes/` (or `Meetings/`, `Meeting Notes/`) | Raw capture. Match folder names case-insensitively; do not migrate. |
 | `/Inbox.md` | Capture for tasks and context outside meeting notes. `# Header` + bullets. |
-| `/System/Log.md` | One entry per run, newest first. `last_run_ts` = the newest **sweep-bearing** entry; execution and ad-hoc runs never move it. Never hand-authored. Rotates at 14 days via `.scripts/rotate.py`. Shapes → Templates "Log entries". |
-| `/System/Vault hygiene.md` | `lint vault` output; replaced each run. |
+| `/System/Log.md` | One entry per run, newest first. `last_run_ts` = the newest **sweep-bearing** entry; execution and ad-hoc runs never move it. Never hand-authored. Rotates at 14 days via `.scripts/rotate.py`. Shapes → Templates "Log entries". **Never read it in full** (it grows to hundreds of KB): find the baseline with `grep -n -m1 -E '^## \[[^]]+\] (sync|daily report|Monday report|Friday report)' System/Log.md`, then read that entry only. |
+| `/System/Vault hygiene.md` | `lint vault` output, written by `.scripts/lint.py --write`; replaced each run. |
 | `/System/Index.md` | Cross-client dashboard (§15). Computed each sync, never hand-authored. |
 | `/[Client]/Deliverables/Deliverables.md` | Per active client (not the internal account). Schema → Templates. |
 | `/[Client]/Drafts/` | Work in progress. Spec → Execution. |
-| Secondary task app (optional) | `System/Task app.md`. Off by default; your choice at setup. |
+| Secondary task app (optional) | `System/Task app.md` (rules, pull state) + `System/Task app map.md` (ID map, grep-only). Off by default; your choice at setup. |
 
 There is no `Daily.md`: the Brief lives at the top of `/Tasks.md` and in chat. The root `CLAUDE.md` is a one-line import stub: edit this file, never the stub.
 
 **Secondary task app (optional, `System/Task app.md`).** `/Tasks.md` stays the tracking location in every setup: the validator, dedup, done-sweep and archive run on it. Want your tasks in an app too (Todoist is the worked example; any app with an MCP connector works)? Set the module to `status: on` and act in either place: each sync pulls your app actions into `/Tasks.md`, and every task a run creates goes to the app in the same run. `status: off` → no step runs, nothing is logged.
 
-**Client brain repos (optional module; registry → Surfaces "Client brain repos"; procedure → BrainSync):** private per-client repos (`[brain-org]/<client>-client-brain`) that hold a screened, cited history of each account. **Write targets, not a sweep surface:** every sync pushes the day's context to each repo with a push cadence in the registry; a `frozen` repo takes no push. They never become the truth for `/Tasks.md`. No such repos → delete `System/BrainSync.md` and the Surfaces section; the step does not run.
+**Client brain repos (optional module; registry → Surfaces "Client brain repos"; procedure → BrainSync):** private per-client repos (`[brain-org]/<client>-client-brain`) that hold a screened, cited history of each account. **Write targets, not a sweep surface:** the day's first sync on a push day pushes the context since the last push to each repo whose registry row sets a cadence (`every sync` or named days); a `frozen` repo takes no push. They never become the truth for `/Tasks.md`. No such repos → delete `System/BrainSync.md` and the Surfaces section; the step does not run.
 
 **Client Telegram (optional module; registry → Surfaces "Telegram chats"):** read live and read-only through your own Telegram session (`[your-telegram-account]`, a Telethon login). The sync pre-flight runs `.scripts/telegram_read.sh` once; each client agent reads its dump. Never posts. A Telegram Desktop export is the fallback when the read fails. No Telegram clients → delete the Surfaces section and the pre-flight step.
 
@@ -69,7 +69,8 @@ Format → Schemas "Task format". Who owns what → Schemas "Ownership". Must-fo
 - **States:** `[ ]` open · `[/]` in progress, yours · `[>]` in progress, waiting on someone (pairs with `#waiting` + a blocker note) · `[x]` done, swept on the next sync.
 - **`[/]` and `[>]` never move to Backlog or Overdue.** On Ingest they roll `📅` to today and keep their mark. Rolling 3+ syncs → finish or demote.
 - **Context contract:** two bullets per task, 200 characters each. Bullet 1 = state + next move, rewritten in place every run, opening on its one bold span. Bullet 2 = `Since <date> —` origin, written once, no bold. An update rewrites bullet 1; it never adds a third bullet. Overflow goes to its canonical home (§13) and the bullet links there. Backtick bullets are yours and exempt.
-- **New tasks default to `📅` today** unless a real date is known. Every open task carries one priority marker (meanings → Schemas "Task format"). Every note is its own indented `    - ` line.
+- **New tasks default to `📅` today** unless a real date is known. Every note is its own indented `    - ` line.
+- **Title and priority:** the title opens with a verb, names the thing and the person, and reads alone outside its section (a task app shows it with no client heading around it), in 100 characters or fewer. Every open task carries exactly one priority level (🔺 rare · ⏫ a missed date causes an issue · 🔼 most tasks · 🔽 added value). Both → Schemas "Task format"; the validator warns on each (`TITLE_TOO_LONG`, `PRIORITY_MISSING`).
 - **Decisions are tasks.** A decision only you can make is `- [ ] Decide: A or B?`, `📅` today, the binary and what it blocks in bullet 1. You answer in the backtick. Overdue mechanics escalate it; no separate decision system exists.
 
 ### Direct-write
@@ -79,7 +80,7 @@ Claude writes tasks during Ingest, then posts a **"Tasks written/changed this ru
 - **Dedup first.** Match normalized verb + primary entity against open tasks, then against `/Archive/Tasks Archive.md` for 30 days. Open match → update in place. Archive match carrying `Not mine` / `Not for me` / `Not a task` → `not-a-task`, never recreated.
 - **Ownership** → the Schemas decision table, applied in order. Transcript beats summary. Team-owned deliverables on your accounts are `#deliverable` Backlog trackers (owner + client ETA in bullet 1; awareness, not execution).
 - **Completion:** `[x]` only on an explicit backtick (`Completed` / `Done` / `Launched`) or a confirmed delivery event. Your own checkbox edits are caught by the between-run diff.
-- **Task app on:** every task any run creates (sync, execution, `process`, ad-hoc) also goes to the app in the same run, and its ID joins the module's map. A bullet-1 rewrite and a vault closure reach the app the same way.
+- **Task app on:** every task any run creates (sync, execution, `process`, ad-hoc) also goes to the app in the same run, and its ID joins `System/Task app map.md`. A bullet-1 rewrite and a vault closure reach the app the same way. A task that exists on one side only is a defect.
 
 ### Ingest order
 
@@ -153,11 +154,13 @@ Schema → Templates. Rules:
 
 ## 7. The sync run
 
-**Triggers:** `sync` / `daily report` → the daily shape. `Monday report` / `Friday report` → the daily shape + the weekly digest. **A same-day `sync` updates the existing daily report.** When the newest sweep-bearing Log entry already covers today (run today, or the evening before "for" today), the full scan still runs with its window at that entry's `last_run_ts`, but the goal is today's new context: land it as tasks, Deliverables, entity and Timeline updates, then **update the existing Brief in place** (keep its still-true lines, rewrite what moved, add what is new, drop what is done; header time and coverage line refreshed). It never re-runs the weekly digest, the Friday passes or the standup (§7a); the client-brain push runs as on any sync. Its Log entry is sweep-bearing, headed `sync (update)`.
+**Triggers:** `sync` / `daily report` → the daily shape. `Monday report` / `Friday report` → the daily shape + the weekly digest. **A same-day `sync` updates the existing daily report.** When the newest sweep-bearing Log entry already covers today (run today, or the evening before "for" today), the full scan still runs with its window at that entry's `last_run_ts`, but the goal is today's new context: land it as tasks, Deliverables, entity and Timeline updates, then **update the existing Brief in place** (keep its still-true lines, rewrite what moved, add what is new, drop what is done; header time and coverage line refreshed). It never re-runs the weekly digest, the Friday passes, the standup (§7a) or the client-brain push. Its Log entry is sweep-bearing, headed `sync (update)`.
 
 **Outputs:** the corrected board · the **Brief** (a `> [!brief]` callout at the top of `/Tasks.md`, ≤ 15 lines, replaced on the day's first sync, updated in place on a same-day sync) · the same Brief printed in chat · the per-client **standups** (§7a, the day's first sync only) · entity + Deliverables writes with the change list · the Log entry. Weeklies add the **weekly digest in chat**: `📋 Clients`, `🔮 Next week`, `🧠 Coach`, `💸 Spend`, `📡 Industry watch` (Monday), upsell / free-value review, per-client Messages blocks, Vault hygiene decisions. Shapes → Templates "The Brief" and "Weekly digest".
 
 **Two engines:** alarms from `System/Watchboard.md` (ten conditions × the roster's per-client thresholds) and intelligence from `System/Intelligence.md` (fourteen lenses → 💡 lines, **max 2 per sync**, deduped against `System/Advice ledger.md`, each carrying a row id).
+
+**New and carried.** A trip is **new** on the sync where the condition first trips for that client, or where its colour rises. On every later sync it is **carried**: it lives on its task, and the task's age is the counter. Only a new trip can take a Brief line or the first-action slot. The Brief header counts new alarms (`N new alarms · N carried`), so a day with many carried trips and none new reads as a quiet day (Watchboard "New and carried").
 
 **Where a signal lands:**
 
@@ -165,25 +168,26 @@ Schema → Templates. Rules:
 |---|---|
 | A condition trips on something already on the board | bullet 1 of that task, rewritten |
 | A condition trips with no task behind it | a task (C9 → *Answer X* · C4 → the nudge · C1/C2 → a task or a `Decide:`) |
-| A trip with nothing for you to do | one line in the Brief |
+| A new trip with nothing for you to do | one line in the Brief |
 | A decision only you can make | a `Decide:` task |
 | Hidden detail · idea from another client · grounded upsell or free value · unblock route · exec ping · coaching | a 💡 line in the Brief (lens tag + ledger id); actionable → also a task carrying `(#N)` |
-| Dated events inside 7 days | the Brief's day line |
+| Today's timed events · dated items inside 7 days that need a move | the Brief's `Today` and `Ahead` lines |
 | Per-client state, coach notes, spend, industry | the weekly digest |
 | Coverage | the Brief's last line + the Log entry |
 
 **Test every line:** would you know this from the board alone? If yes, cut it.
 
-### Pre-flight
+### Run order
 
-1. **Fanout (required).** First the Telegram read, if the module is on: `.scripts/telegram_read.sh --since <last_run_ts>` (Surfaces "Telegram chats"); a failed or denied run is `protocol-incomplete: telegram — <reason>` and C10. Then one full Sonnet agent per `active` roster row + one light agent covering every `light` row + `shared-slack-dms` + `shared-calendar` + `shared-recorder` (the recorder sweep, §9), all in one message. Skip archived. Slack by `channel_id` from Surfaces. Each agent returns a manifest + a verdict on all ten conditions (`tripped` / `clear` / `unverifiable`, never collapsed). Merge step → Templates "Merge step". An active client with no threshold cells on its roster row is protocol-incomplete, not a default.
-2. **Task-app pull** (only when `System/Task app.md` says `status: on`) → its "Pull procedure", before Ingest. A failed or denied read = `protocol-incomplete: task app — <reason>` + a Brief line.
-3. **Done-sweep** (§4).
-4. **Reconcile each active `Deliverables.md`** against the window and write (§8).
-5. **`lint vault`** silently → `/System/Vault hygiene.md`.
-6. **Refresh `/System/Index.md`** (§15).
+**One sequence, in one place: Templates "Sync run order".** In short: Telegram read (module on) → fanout → task-app pull (module on) → coverage and transcript gates → Ingest → entity and Deliverables writes → done-sweep, Deliverables reconcile and stale-fact guard → Brief → standup → final gates (validator, `lint.py --write`) → Index → client-brain push (module on, push day) → Log entry → run-commit → write-claim check → `git push` (private remote only). The must-follows:
 
-**Friday adds:** state-label relabel pass · per-client Deliverables pass (open each file, compare with last week, write the drift) · Surfaces registry confirmation incl. channel discovery (bump `last_confirmed`) · client-brain repo check, if the module is on (each repo reachable, its last push recorded in BrainSync; bump `client_brains_confirmed`) · task-app drift check, if the module is on · Watchboard tuning.
+1. **Fanout (required).** First the Telegram read, if the module is on: `.scripts/telegram_read.sh --since <last_run_ts>` (Surfaces "Telegram chats"); a failed or denied run is `protocol-incomplete: telegram — <reason>` and C10. Then one full Sonnet agent per `active` roster row + one light agent covering every `light` row + `shared-slack-dms` + `shared-calendar` + `shared-recorder` (the recorder sweep, §9), all in one message. Skip archived. Slack by `channel_id` from Surfaces. Each agent returns a manifest + a verdict on all ten conditions (`tripped` / `clear` / `unverifiable`, never collapsed). An active client with no threshold cells on its roster row is protocol-incomplete, not a default.
+2. **Batching.** A lead account with live delivery always gets its own agent. Rows with a `winding-down` arc, a support role, or the internal row may share one agent, three rows at most. That agent runs the full prompt once per client and returns one manifest and ten condition lines per client. The sweep is batched, never narrowed.
+3. **Task-app pull** (only when `System/Task app.md` says `status: on`) → its "Pull procedure", before Ingest. A failed or denied read = `protocol-incomplete: task app — <reason>` + a Brief line.
+4. **The final gates read the finished board.** The validator and `python3 .scripts/lint.py --write` run after the Brief and the standup are written, so both check the day's Brief and not the previous one. The Log entry quotes each script's own summary line (`lint: N checks · N clean · N with offenders`); a typed "lint ✓" is a soft assertion.
+5. **Bookkeeping every sync:** the done-sweep (§4), the Deliverables reconcile (§8), lint → `/System/Vault hygiene.md`, the Index refresh (§15). `System/Vault hygiene.md` and `System/Index.md` are in the entry's `Writes:` list, or the entry says `inherited from <run>`.
+
+**Friday adds:** state-label relabel pass · per-client Deliverables pass (open each file, compare with last week, write the drift) · Surfaces registry confirmation incl. channel discovery (bump `last_confirmed`) and a decision on every un-triaged row older than 14 days (Surfaces "Un-triaged": Claude asks you, it never registers a channel on its own judgment) · advice-ledger archive pass (Intelligence "The advice ledger") · the script regression suite (`python3 -m unittest discover -s .scripts/tests`; a failing test is protocol-incomplete) · client-brain repo check, if the module is on (each repo reachable, its last push recorded in BrainSync; bump `client_brains_confirmed`) · task-app drift check, if the module is on · Watchboard tuning.
 
 **Rotation:** when lint raises `rotation-overdue`, run `.scripts/rotate.py` (`/System/Log.md` entries >14 days → `/Archive/Log archive/YYYY-MM.md`). Silent, logged.
 
@@ -223,7 +227,7 @@ On the day's first sync, every client with a deliverable today, in progress, or 
   - A denied or failed recorder read = `protocol-incomplete: recorder — <reason>` and C10, never a quiet pass. A calendar meeting still without a note after the sweep → C10.
 - **Execution asks** fetch from the recorder only when you ask; the sync owns the sweep.
 - **Attribution** → Schemas "Ownership". In internal meetings (AM sprint, Monday kickoff, team syncs) a senior naming you is a task, no role triage.
-- **Summary-vs-transcript diff** is mandatory when both are present; the main thread runs it from the raw dialogue and the merge gate blocks until `diff run: yes`. Procedure → Templates "Summary-vs-transcript diff". Owner mismatch → transcript wins.
+- **Summary-vs-transcript diff** is mandatory when both are present; the main thread runs it from the raw dialogue and the transcript gate (Templates "Sync run order") blocks until `diff run: yes`. Procedure → Templates "Summary-vs-transcript diff". Owner mismatch → transcript wins.
 
 ## 9a. Source precedence
 
@@ -239,8 +243,8 @@ A backtick sub-bullet under a task, or backticks anywhere in any file, is your o
 | `Moved to [date]` | update `📅`, re-bucket |
 | `For [person]` / `[Name] owns` | owner note; Backlog + `#waiting` if external |
 | `Not for me` / `Not mine` / `Not a task` / `Long shot` | remove (or Backlog); remembered for 30 days by the dedup |
-| `Waiting on [X]` | `#waiting` + blocker note; Backlog only if `[ ]` |
-| `Nudged` / `Followed up` | dated note under the task |
+| `Waiting on [X]` | `#waiting`; bullet 1 names who and what; Backlog only if `[ ]` |
+| `Nudged` / `Followed up` | bullet 1 rewritten with the nudge date (never a third bullet) |
 | `Revert` | restore the previous version of the item above it (§6) |
 | `Not for standup` / `For standup` | keep the task out of, or put it into, the client's standup (§7a) |
 
@@ -250,12 +254,12 @@ A backtick sub-bullet under a task, or backticks anywhere in any file, is your o
 
 | Target | Check |
 |---|---|
-| `/Tasks.md` Brief | one callout only, never a second one appended (replaced on the day's first sync, updated in place on a same-day sync); ≤ 15 lines; coverage line present |
+| `/Tasks.md` Brief | one callout only, never a second one appended (replaced on the day's first sync, updated in place on a same-day sync); ≤ 15 lines of ≤ 280 characters; coverage line present |
 | `/Archive/Tasks Archive.md` | closure not already in the client's Done |
 | Delivery log | every swept delivery has its row; none doubled |
 | Entity Timeline | newest-first holds; `last_updated` bumped |
 | `/System/Index.md` | every wiki-link resolves |
-| `/System/Log.md` | `last_run_ts` read from the newest sweep-bearing entry (name it). After the append: newest-first holds, code fences balance, no `## [` inside a fence, header count +1 (less the entries a rotation in the same run moved out) |
+| `/System/Log.md` | `last_run_ts` read from the newest sweep-bearing entry, found by grep (§2; name it). After the append: newest-first holds, code fences balance, no `## [` inside a fence, header count +1 (less the entries a rotation in the same run moved out) |
 
 After the checks → run the workflow → append the Log entry → run-commit.
 
@@ -267,12 +271,12 @@ After the checks → run the workflow → append the Log entry → run-commit.
 
 | Trigger | Action |
 |---|---|
-| `sync` / `daily report` | §7: fanout incl. the recorder sweep → notes → task-app pull (when on) → Ingest → sweep → writes → Brief → standup (first sync of the day) → client-brain push (when on) → Log → commit → write-claim check → git push (private remote only). |
+| `sync` / `daily report` | §7, in the order of Templates "Sync run order". Standup on the day's first sync; task-app pull and client-brain push only when their modules are on (the push on a push day's first sync); `git push` to the private remote only. |
 | `Monday report` / `Friday report` | `sync` + the weekly digest in chat. Friday adds → §7. |
 | `process meeting notes` / `process [file]` | §9 extraction (+ diff) → tasks → entity + Deliverables writes + change list. No Brief. |
 | `process inbox` | per `# Header`: write self-owned tasks, route the rest; append `✅ ADDED` to each written bullet. `clear inbox` removes processed bullets. |
 | `pull task app` | Task app "Pull procedure" on its own, outside a sync (module on only). |
-| `push brain` / `push brain [client]` | BrainSync. Runs inside every sync for repos with a push cadence; manual for one client after a major meeting. |
+| `push brain` / `push brain [client]` | BrainSync. Runs inside the day's first sync on a push day for each repo due by its cadence; manual for one client after a major meeting. |
 | `lint vault` | Schemas "Lint vault" → `/System/Vault hygiene.md`. |
 | `review schema` | quarterly: scan the Log 90 days for protocol-incompletes, dead rules, contradictions → Schema Updates block. |
 | `work on [task]` / any execution ask | `System/Execution.md`. |
@@ -283,7 +287,7 @@ Retired in this cut, never used: `help me refocus`, `prep [client]`, `review tas
 
 Default chat-only, minimal reads, no ceremony. Execution asks → Execution.md.
 
-- **Client-scoped read:** roster row → `Deliverables.md` (incl. Health) → `/Companies/[Client].md` + relevant `/People/` → the client's `/Tasks.md` section → 2–3 newest meeting notes. Resolve aliases and conflicts (§9a). No fanout; one Slack channel by ID only if the ask needs live comms; the client's newest Telegram dump or export only if the ask turns on what the client last said (say its date).
+- **Client-scoped read:** roster row → `Deliverables.md` (incl. Health) → `/Companies/[Client].md` + relevant `/People/` → the client's `/Tasks.md` section → 2–3 newest meeting notes. Resolve aliases and conflicts (§9a). No fanout; one Slack channel by ID only if the ask needs live comms. When the ask turns on what the client last said (Telegram module on), read the client's newest Telegram dump and say its time; if it is older than the ask needs, run `.scripts/telegram_read.sh --since <ISO>` (read-only). A Desktop export is the fallback.
 - **Non-client asks:** start at the §13 canonical home.
 - **If the ask writes:** tasks direct-write (+ summary, + the task app when on); entity / Deliverables direct-write (+ change list); then a Log entry + run-commit + write-claim check.
 - **Intelligence noticed in passing** → say it in chat; it routes to the next sync's 💡 pass. Never add ledger rows outside a sync.
@@ -307,7 +311,7 @@ Update this file when a client is added or archived, your role changes, a key co
 | Entity history | Timeline section |
 | Name variants and mis-hearings | `System/Aliases.md` |
 | Active task, due date, pending decision | `/Tasks.md` |
-| Task-app IDs and pull state (module on) | `System/Task app.md` |
+| Task-app rules and pull state · task-app ↔ board ID map (module on) | `System/Task app.md` · `System/Task app map.md` |
 | Done task | `/Archive/Tasks Archive.md` |
 | Meeting raw capture | `/[Client]/Meeting notes/` |
 | Work-in-progress drafts | `/[Client]/Drafts/` (`/[Agency internal]/Drafts/` internal) |
@@ -330,3 +334,5 @@ The pattern → surface catalogue lives in `System/Intelligence.md` "Analysis tr
 ## 15. `/System/Index.md`
 
 Computed, not authored. Sections: open invoices / payment loops · active team handoffs · pending contracts / launches with deadlines · active feature flags / temp processes · stale entities (from lint) · cross-client vendor / partner activations. Refresh each sync (replace; `last_refreshed: <today>`); every line wiki-links to its canonical home. A fact here with no home = routing error → Vault hygiene.
+
+**Open items only.** A dashboard that keeps every paid invoice and every past event grows until nobody reads it and every sync pays to refresh it. A line holds the state now, the next date and the link, never the story: table cells of 200 characters or fewer, bullets of 300 or fewer. A loop that closed (paid, signed, shipped, dropped) leaves at the next refresh; its home keeps the record. A standing rule or a past event is not a flag: it belongs in its home or in the Log. Lint enforces the three limits ("Index contract").

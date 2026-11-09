@@ -81,16 +81,35 @@ def first_missing(path, exists, home):
     return path
 
 
-def dead_paths(named, exists, home, known_offline=()):
+def cut_at_space(root, home, listdir):
+    """True when a missing root is the front of an existing name that holds a space.
+
+    A bare path ends at whitespace, so `~/Documents/Client Files/notes.md` written
+    without backticks reads as `~/Documents/Client`. The folder is alive; the path was
+    cut. Without this, such a line sits in every lint as a dead path nobody can fix.
+    """
+    full = home + root[1:] if root.startswith("~") else root
+    parent, _, base = full.rpartition("/")
+    try:
+        names = listdir(parent)
+    except OSError:
+        return False
+    return any(n.startswith(base + " ") for n in names)
+
+
+def dead_paths(named, exists, home, known_offline=(), listdir=None):
     """named: {source_file: text}. Returns (offenders, info), one line per missing root.
 
     A root listed in known_offline (lint CONFIG `KNOWN_OFFLINE_PATHS`: a repo that is
     offline by record) goes to info, not offenders: the outage is already named.
+    With `listdir`, a root that is only a path cut at a space is skipped.
     """
     missing = {}
     for src, text in named.items():
         for p in local_paths(text):
             root = first_missing(p, exists, home)
+            if root and listdir is not None and cut_at_space(root, home, listdir):
+                continue
             if root:
                 missing.setdefault(root, set()).add(src)
     offenders, info = [], []
@@ -159,9 +178,12 @@ def archived_client_names(roster_text):
 DATED_ENTRY_RE = re.compile(
     r"^\s*-\s+(?:[^\w\s]|_|\s)*"
     r"(?:(?:Recomputed|Prior one-line read, retained)\s+)?"
-    r"\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?(?:\s*\([^)]*\))?\s*(?:—|–|:)")
+    r"\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?"
+    r"(?:\s*(?:to|→|–|-)\s*\d{4}-\d{2}-\d{2})?"      # a range: `2026-06-16 to 2026-06-18 —`
+    r"(?:\s*\([^)]*\))?\s*(?:—|–|:)")
 OWN_TASK_VERBS = {"chase", "ask", "nudge", "pay", "invoice", "decide", "test", "brief",
-                  "review", "book", "get", "confirm", "follow"}
+                  "review", "book", "get", "confirm", "follow",
+                  "answer", "tell", "reply"}   # comms, never a delivery
 
 
 def is_dated_entry(line):
@@ -172,7 +194,8 @@ def is_dated_entry(line):
 def is_own_task(title):
     """Templates "The Standup": chase, ask, nudge, pay, invoice, decide, test, brief, review,
     book and getting something from someone are own tasks, never deliveries (+ confirm,
-    follow up). A done own task needs no Delivery-log row."""
+    follow up, and plain comms: answer, tell, reply). A done own task needs no
+    Delivery-log row."""
     words = re.findall(r"[A-Za-z]+", title)
     return bool(words) and words[0].lower() in OWN_TASK_VERBS
 
@@ -261,3 +284,105 @@ def archived_root_folders(names, isdir):
     return [f"`/{n}/` — {n} is archived on the roster but its folder is not under `/Archive/` "
             f"→ `git mv \"{n}\" \"Archive/{n}\"`"
             for n in names if isdir(n)]
+
+
+# ---- Checks for holes that sit open without a forcing step -------------------------------------
+
+INDEX_CELL_CAP = 200
+INDEX_BULLET_CAP = 300
+
+
+def index_offenders(text, cell_cap=INDEX_CELL_CAP, bullet_cap=INDEX_BULLET_CAP):
+    """`System/Index.md` holds open cross-client items only (CLAUDE.md §15).
+
+    Left alone, the Index grows into a changelog: paid invoices keep their rows, one
+    cell tells a month of history, and standing rules pile up as "flags". Three
+    offender kinds: a table cell over the cap, a bullet over the cap, and a line that
+    marks itself resolved (a check mark): its canonical home keeps the record, the
+    Index drops it.
+    """
+    out = []
+    for no, ln in enumerate(text.splitlines(), 1):
+        if ln.startswith("|"):
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if all(set(c) <= {"-", ":", " "} for c in cells):
+                continue
+            for c in cells:
+                if len(c) > cell_cap:
+                    out.append(f"`System/Index.md`:{no} — cell is {len(c)} chars (cap {cell_cap}): {c[:60]}…")
+            if "\u2705" in ln:
+                out.append(f"`System/Index.md`:{no} — resolved row still listed: {cells[0][:70]}")
+        elif ln.lstrip().startswith("- "):
+            if len(ln) > bullet_cap:
+                out.append(f"`System/Index.md`:{no} — bullet is {len(ln)} chars (cap {bullet_cap}): {ln[:60]}…")
+            if "\u2705" in ln:
+                out.append(f"`System/Index.md`:{no} — resolved item still listed: {ln[:70]}")
+    return out
+
+
+def untriaged_aging(surfaces_text, today, limit=14):
+    """Surfaces "Un-triaged" rows older than `limit` days.
+
+    A row that says "register or rule out" with no forcing step waits for months.
+    The Friday pass decides each one; this check fails until it does.
+    """
+    if "## Un-triaged" not in surfaces_text:
+        return []
+    sec = surfaces_text.split("## Un-triaged", 1)[1].split("\n## ", 1)[0]
+    out = []
+    for ln in sec.splitlines():
+        if not ln.startswith("|"):
+            continue
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        if not re.match(r"\d{4}-\d{2}-\d{2}$", cells[2]):
+            continue
+        try:
+            found = datetime.date.fromisoformat(cells[2])
+        except ValueError:
+            continue
+        age = (today - found).days
+        if age > limit:
+            out.append(f"`System/Surfaces.md` Un-triaged — {cells[0]} ({cells[1]}) found {cells[2]}, "
+                       f"{age} days → archive it with its reason, ask in the digest, or open one `Decide:` task")
+    return out
+
+
+def overdue_reviews(texts, today):
+    """texts: {path: text}. A rule file whose frontmatter says `status: trial` and whose
+    `review:` date has passed → the review is owed.
+
+    A trial with a review date and no forcing step runs on past it: the question gets
+    asked once in chat, no answer is recorded, and the file still says `trial`.
+    """
+    out = []
+    for path in sorted(texts):
+        fm = re.match(r"^---\n(.*?)\n---", texts[path], re.S)
+        if not fm:
+            continue
+        status = re.search(r"^status:\s*(\S+)", fm.group(1), re.M)
+        review = re.search(r"^review:\s*(\d{4}-\d{2}-\d{2})", fm.group(1), re.M)
+        if not (status and review) or status.group(1).lower() != "trial":
+            continue
+        try:
+            due = datetime.date.fromisoformat(review.group(1))
+        except ValueError:
+            continue
+        if due < today:
+            out.append(f"`{path}` — `status: trial`, review due {due.isoformat()} "
+                       f"({(today - due).days} days ago) → ask keep or stop in chat and record the answer in the file")
+    return out
+
+
+def brief_long_lines(brief_lines, cap):
+    """Brief lines over `cap` characters (the `> ` prefix not counted).
+
+    A line cap alone is met by lines that run to hundreds of characters (a day line
+    that holds the whole week's calendar)."""
+    out = []
+    for ln in brief_lines:
+        body = re.sub(r"^>\s?", "", ln)
+        if len(body) > cap:
+            out.append(f"`Tasks.md` — Brief line is {len(body)} chars (cap {cap}): {body[:60]}…")
+    return out

@@ -6,11 +6,12 @@ Active task board, and the one place your tasks are tracked (a secondary app suc
 
 ## Brief
 
-> [!brief] 2026-06-24 09:40 · 2 of 4 quiet
+> [!brief] 2026-06-24 09:40 · 1 new alarm · 1 carried
 > **Acme's launch week starts with one money question still open.** Clear it before the next invoice goes out.
 > **Do this first:** ask Morgan whether the signed contract covers the clipping spend. *(8 days · Morgan DM)*
 > - 🟡 Nova — the client moved its v2 launch to Tue, Jul 7, and Riley replans the calendar. Know it.
-> **Day:** 11:00 Acme marketing sync · 15:00 Nova weekly (Riley leads) · **Fri, Jun 26:** Acme usage recap due
+> **Today:** 11:00 Acme marketing sync · 15:00 Nova weekly (Riley leads)
+> **Ahead:** Fri, Jun 26 Acme usage recap due · Mon, Jun 29 Acme KOL wave starts · Tue, Jun 30 launch teaser thread out
 > 💡 **[[Acme Protocol]] · idea** — Nova's three teasers before its reveal thread worked last month → use the same cadence for Acme's launch thread. *(#1)*
 > *Checked 4 of 4 clients, 39 of 40 conditions. 1 unverifiable (Nova: client waiting, no client channel registered yet). Ledger: 1 offered, 0 repeats blocked.*
 
@@ -59,7 +60,7 @@ Active task board, and the one place your tasks are tracked (a secondary app suc
 
 - [ ] Send Dana the weekly usage-metrics recap 🔼 📅 2026-06-26
     - **Weekly Scope item; this one carries the launch-week baseline.** Pull the numbers on Thursday.
-    - Since Jun 20 — recurring Scope line. Source: Acme Deliverables Scope
+    - Since Jun 20 — Dana asked for a weekly recap on the sync; it became a Scope line. Source: Acme Deliverables Scope
 
 ### Backlog
 
@@ -77,7 +78,7 @@ Active task board, and the one place your tasks are tracked (a secondary app suc
 
 - [ ] Confirm with Riley whether the AMA recap post is yours 🔼 📅 2026-06-25
     - **The transcript names you for the recap, outside your community scope.** Ask Riley before Thursday's weekly.
-    - Since Jun 23 — the Nova weekly. Source: Nova weekly, Jun 23
+    - Since Jun 23 — the client named you on the Nova weekly. Source: Nova weekly, Jun 23
 
 ## [Client C]
 

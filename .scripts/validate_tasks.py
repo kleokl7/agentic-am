@@ -60,7 +60,8 @@ CHECKS = {
     "structure": "client and bucket structure",
     "status": "canonical task statuses",
     "metadata": "date and recurrence metadata",
-    "priority": "priority marker count",
+    "priority": "exactly one priority marker on an open task",
+    "title": "task title length",
     "tags": "task tag catalogue",
     "waiting": "waiting-state contract",
     "deliverable": "#deliverable trackers stay [ ]",
@@ -88,6 +89,9 @@ METADATA_START_RE = re.compile(r"\s(?:⏫|🔺|🔼|🔽|⏬|📅|⏳|🛫|✅|�
 # bold placement are checked here.
 # All three are warnings: a deliberate exception stays possible via a disposition.
 CONTEXT_MAX_CHARS = 200
+# Titles (System/Schemas.md "Task format + tags"): the title is what you read on the
+# board and in a secondary task app, where no section heading surrounds it.
+TITLE_MAX_CHARS = 100
 CONTEXT_MAX_BULLETS = 2
 BOLD_OPENS_WITHIN_WORDS = 2
 CONTEXT_BULLET_RE = re.compile(r"^\s+-\s+(?!`)(.*)$")
@@ -374,6 +378,27 @@ class Validator:
                 task.line,
                 f"Task has multiple priority markers: {' '.join(priorities)}.",
                 "Keep exactly one priority marker.",
+            )
+        elif not priorities and task.open:
+            # Every open task carries one level (🔺 p1 · ⏫ p2 · 🔼 p3 · 🔽 p4).
+            self.add(
+                "warning",
+                "priority",
+                "PRIORITY_MISSING",
+                task.line,
+                "Open task has no priority marker.",
+                "Add one: 🔺 rare · ⏫ a missed date causes an issue · 🔼 most tasks · 🔽 added value.",
+            )
+
+        title = TAG_RE.sub("", METADATA_START_RE.split(task.text, maxsplit=1)[0]).strip()
+        if task.open and len(title) > TITLE_MAX_CHARS:
+            self.add(
+                "warning",
+                "title",
+                "TITLE_TOO_LONG",
+                task.line,
+                f"Task title is {len(title)} characters; the cap is {TITLE_MAX_CHARS}.",
+                "Keep the verb, the thing and the person; move the detail to bullet 1.",
             )
 
         unknown_tags = sorted(task.tags - ALLOWED_TAGS)

@@ -43,20 +43,29 @@ C5 / C6 are a mechanical diff against the last sync commit; the value is quoted,
 
 A trip that has a task behind it lives on the task; a trip with nothing to do is one Brief line. Decisions escalate as `Decide:` tasks by overdue age (`System/CLAUDE.md` §3), not here.
 
+## New and carried
+
+A sync can count two dozen trips while almost nothing changed: most are the same blockers as on the day before. A count that reads the same every day carries no signal.
+
+- A trip is **new** when the previous sweep entry in the Log shows that condition `clear` for that client, or shows it one colour lower (🟡 → 🔴). The main thread reads this from the previous entry's per-client condition line. No previous line (the first sync, or the first after an idle gap) → every trip is new.
+- On every later sync the trip is **carried**. It stays on its task; bullet 1 keeps its age. It takes no Brief line and cannot be the first action, unless a date inside 48 hours makes it today's problem (that is a rise to 🔴, so it is new again).
+- The Brief header and the Log count both: `N new alarms · N carried`.
+- A carried 🔴 with no task behind it is a hole: give it a task or a `red-accepted:` line. It never rides along silently.
+
 ## Thresholds
 
 Live on the roster row (`System/ClientRoster.md`). Tiers: **lead 3 / 5 / 2 · non-lead 7 / 10 / 3 · internal off / 7 / off** (silence / blocker / reply, days). **Thresholds follow the role, not the client:** retier in the same edit as a role change; lead-tier limits on someone else's account fire every day on work you are not doing, and a condition that fires every day is one you stop reading. **A parked account keeps its thresholds and its agent.** Silence is bought with `red-accepted:` in Health, never by loosening a threshold. An active row with no thresholds is a lint failure, not a default.
 
 ## The coverage line
 
-Every Brief ends with one line: *Checked 4 of 4 clients, 38 of 40 conditions. 2 unverifiable (Nova). Ledger: 1 offered, 1 repeat blocked.* The per-condition detail (which, why) goes in the Log entry. Without the line, "3 of 4 quiet" cannot be told apart from a broken run.
+Every Brief ends with one line: *Checked 4 of 4 clients, 38 of 40 conditions. 2 unverifiable (Nova). Ledger: 1 offered, 1 repeat blocked.* The per-condition detail (which, why) goes in the Log entry. Without the line, a header that says `quiet` cannot be told apart from a broken run.
 
 ## Friday tuning
 
 Inside the Friday sync, alongside the Surfaces registry confirmation:
 
-1. Count trips per condition over the week (from the trailing sweep entries in `/System/Log.md`).
-2. A condition that fired every day on the same client is mis-set: raise the threshold, fix the underlying fact, or get the `red-accepted:` decided.
+1. Count new and carried trips per condition over the week (from the trailing sweep entries in `/System/Log.md`).
+2. A condition carried every day of the week on the same client needs a decision in this pass, written down, never "no rule change": close the task behind it, set a date on it, get the `red-accepted:` decided, or raise the threshold. A client-owed blocker (the client holds the next step) gets a dated nudge task or a `Decide:` (keep chasing or drop).
 3. A condition that never fired anywhere in three weeks is dead or too loose; say which.
 4. Confirm the roster thresholds against any cadence or role that changed.
 5. Bump `last_tuned`. Untuned >14 days = a lint flag.
@@ -72,5 +81,6 @@ Anything the ten conditions miss becomes a proposal. When a material event surfa
 | month 1 | **Unanswered material questions** on one account (legal in a target market? which entity signs? which licence?): four instances, none caught, since C4 needed a recorded blocker | **Folded into C4.** A `[confirm:]` or an unanswered legal / financial / contractual question past the blocker limit is a blocker. |
 | month 1 | **A parked account woke up unseen** under idle thresholds (`30 / off / off`): a partner-side call opened paid scope with a deadline days out | **Closed.** Parked accounts keep live thresholds and their agent. |
 | month 2 | **C4 fired on every client every day:** dozens of `[confirm:]` markers per file, none ever expired, so the alarm read like a backlog report | **Retire rule.** A marker past 3× the blocker limit becomes `[unconfirmed since …]` + one `Decide:` task per client. |
+| month 3 | **Two dozen trips a day, nearly all carried:** the same client-owed blockers tripped each morning, the Brief header read the same daily, and a Friday pass wrote "no rule change" | **New and carried.** Only a new trip earns a Brief line; the header counts new alarms; the Friday pass must decide every all-week carry. |
 
 Validate the set whenever a condition changes: list every material event of the last two weeks and map each to a condition. An event no condition catches is the next row of this table.

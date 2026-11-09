@@ -4,6 +4,8 @@
 
 **Computed, not authored.** Regenerated from the canonical homes in `System/CLAUDE.md` §13 on every sync (replace, never append). Every line wiki-links to where the fact lives; a fact here with no canonical home is a routing error → [[System/Vault hygiene|Vault hygiene]].
 
+**Open items only.** A line holds the state now, the next date and the link, never the story: table cells of 200 characters or fewer, bullets of 300 or fewer. A loop that closed (paid, signed, shipped, dropped) leaves at the next refresh; its canonical home keeps the record. A standing rule or a past event is not a flag. Lint enforces the three limits ("Index contract", `System/CLAUDE.md` §15).
+
 > The rows below are a **fictional worked example** built from the Acme Protocol scaffold. The next sync replaces them.
 
 ## Open invoices / payment loops

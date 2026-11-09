@@ -300,5 +300,73 @@ class TrajectoryTests(unittest.TestCase):
         self.assertIn("no `as-of`", out[3])
 
 
+class OpenHoleTests(unittest.TestCase):
+    """Checks for holes that sit open with no forcing step: a path cut at a space, a
+    bloated Index, an un-triaged surface, a trial past its review, a long Brief line."""
+
+    def test_bare_path_cut_at_a_space_is_not_dead(self) -> None:
+        named = {"memory/a.md": "ids are in ~/Documents/Client Files/Acme Designs/ids.txt",
+                 "memory/b.md": "the trial vault `~/Documents/Tasks test vault/`"}
+        exists = fake_fs([f"{HOME}/Documents/Client Files/Acme Designs/ids.txt"])
+        listing = {f"{HOME}/Documents": ["Client Files", "Agency Vault"]}
+        offenders, _ = lint_rules.dead_paths(named, exists, HOME, (), lambda d: listing.get(d, []))
+        self.assertEqual(len(offenders), 1)
+        self.assertIn("`~/Documents/Tasks test vault` does not exist", offenders[0])
+
+    def test_without_a_listing_the_cut_path_still_reports(self) -> None:
+        named = {"memory/a.md": "ids are in ~/Documents/Client Files/ids.txt"}
+        offenders, _ = lint_rules.dead_paths(named, fake_fs([]), HOME)
+        self.assertEqual(len(offenders), 1)
+
+    def test_dated_range_bullet_is_a_dated_entry(self) -> None:
+        self.assertTrue(lint_rules.is_dated_entry("- 2026-06-16 to 2026-06-18 — **Dana went quiet**"))
+        self.assertTrue(lint_rules.is_dated_entry("- **2026-06-19 → 2026-06-22 — Dana gives access.**"))
+        self.assertFalse(lint_rules.is_dated_entry("- Through — Phase 1 runs to 2026-08-31"))
+
+    def test_comms_verbs_are_own_tasks(self) -> None:
+        self.assertTrue(lint_rules.is_own_task("Answer the client's redline with Morgan"))
+        self.assertTrue(lint_rules.is_own_task("Tell Dana that the review is in progress"))
+        self.assertFalse(lint_rules.is_own_task("Send Dana the monthly report"))
+
+    def test_index_flags_long_cells_long_bullets_and_resolved_rows(self) -> None:
+        text = ("| Loop | State | Owner | Home |\n|---|---|---|---|\n"
+                f"| Nova refund | {'x' * 201} | Morgan | [[Nova]] |\n"
+                "| \u2705 Acme fee: PAID | paid 2026-06-10 | Riley | [[Acme Protocol]] |\n"
+                "| Acme renewal | unsigned at 2026-06-24 | you | [[Acme Protocol]] |\n\n"
+                f"- {'y' * 300}\n- short open flag → [[Acme Protocol]]\n")
+        out = lint_rules.index_offenders(text)
+        self.assertEqual(len(out), 3)
+        self.assertIn("cell is 201 chars", out[0])
+        self.assertIn("resolved row still listed", out[1])
+        self.assertIn("bullet is 302 chars", out[2])
+
+    def test_untriaged_rows_age_past_the_limit(self) -> None:
+        text = ("## Un-triaged (surfaced, not swept)\n\n| Channel | channel_id | Found | Disposition owed |\n"
+                "|---|---|---|---|\n| `#old` | C1 | 2026-09-01 | Register or rule out. |\n"
+                "| `#new` | C2 | 2026-09-15 | Register or rule out. |\n"
+                "| — | — | — | None. |\n\n## Archived\n| `#x` | C3 | 2026-01-01 | — |\n")
+        out = lint_rules.untriaged_aging(text, TODAY)
+        self.assertEqual(len(out), 1)
+        self.assertIn("`#old` (C1) found 2026-09-01, 21 days", out[0])
+
+    def test_trial_file_past_its_review_date_is_flagged(self) -> None:
+        texts = {
+            "System/Task app.md": "---\nstatus: trial\nreview: 2026-09-15\n---\n# x\n",
+            "System/Kept.md": "---\nstatus: on\nreview: 2026-09-15\n---\n# x\n",
+            "System/Future.md": "---\nstatus: trial\nreview: 2026-10-01\n---\n# x\n",
+            "System/Plain.md": "# no frontmatter\n",
+        }
+        out = lint_rules.overdue_reviews(texts, TODAY)
+        self.assertEqual(len(out), 1)
+        self.assertIn("`System/Task app.md`", out[0])
+        self.assertIn("7 days ago", out[0])
+
+    def test_brief_lines_over_the_cap_are_flagged(self) -> None:
+        lines = ["> **Do this first:** answer Dana.", "> **Today:** " + "10:00 call · " * 30]
+        out = lint_rules.brief_long_lines(lines, 280)
+        self.assertEqual(len(out), 1)
+        self.assertIn("**Today:**", out[0])
+
+
 if __name__ == "__main__":
     unittest.main()

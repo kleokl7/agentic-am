@@ -10,11 +10,12 @@ Format rules → `System/Schemas.md` "Task format + tags". Shape by example:
 
 ```
 ## Brief
-> [!brief] 2026-06-24 09:40 · 1 of 3 quiet
+> [!brief] 2026-06-24 09:40 · 1 new alarm · 1 carried
 > **Acme's launch week starts with one money question still open.** Clear it before the next invoice goes out.
 > **Do this first:** ask Morgan whether the signed contract covers the clipping spend. *(8 days · Morgan DM)*
 > - 🟡 Nova — the client moved its v2 launch to Tue, Jul 7, and Riley replans the calendar. Know it.
-> **Day:** 11:00 Acme marketing sync · 15:00 Nova weekly (Riley leads) · **Fri, Jun 26:** Acme usage recap due
+> **Today:** 11:00 Acme marketing sync · 15:00 Nova weekly (Riley leads)
+> **Ahead:** Fri, Jun 26 Acme usage recap due · Mon, Jun 29 Acme KOL wave starts
 > 💡 **[[Acme Protocol]] · idea** — Nova's three teasers before its reveal thread worked last month → use the same cadence for Acme's launch thread. *(#1)*
 > *Checked 3 of 3 clients, 29 of 30 conditions. 1 unverifiable (Nova). Ledger: 1 offered, 0 repeats blocked.*
 
@@ -36,7 +37,7 @@ Format rules → `System/Schemas.md` "Task format + tags". Shape by example:
     - Since Jun 20 — Dana asked on the weekly sync. Source: [[Acme Protocol weekly sync, 2026-06-20]]
 - [ ] Answer Dana's question on the KOL disclosure wording ⏫ 📅 2026-06-24
     - **She asked on Jun 22 and has no answer.** The agency's standard disclosure covers it. Source: `#acme-client`, Jun 23
-    - Since Jun 22 — the KOL list review. Source: `#acme-client`, Jun 22
+    - Since Jun 22 — Dana asked in the client channel after the KOL list review. Source: `#acme-client`, Jun 22
     - `sent it on Telegram`
 
 ### Backlog
@@ -45,7 +46,7 @@ Format rules → `System/Schemas.md` "Task format + tags". Shape by example:
     - **[[Riley]] owns it. Client ETA: 2026-06-30.** Promised to Dana on the Jun 20 sync.
 ```
 
-Tasks sit directly under each other with no blank line. The `Since <date> —` bullet carries no bold. Backtick bullets are yours. A `### Standup` block (the day's first sync, "The Standup") sits above the first bucket.
+Tasks sit directly under each other with no blank line. Every open task carries one priority marker, and its title opens with a verb and stays at 100 characters or fewer (a `#deliverable` tracker is a noun phrase). The `Since <date> —` bullet carries no bold and says who asked and where before its source. Backtick bullets are yours. A `### Standup` block (the day's first sync, "The Standup") sits above the first bucket.
 
 ## The Brief
 
@@ -53,16 +54,20 @@ A `> [!brief]` callout under a `## Brief` heading, above the first `## Client` h
 
 | Line | Content |
 |---|---|
-| 1 | `> [!brief] YYYY-MM-DD HH:MM · N of M quiet` |
+| 1 | `> [!brief] YYYY-MM-DD HH:MM · N new alarms · N carried` (`quiet · N carried` when nothing is new) |
 | 2 | Lede: one or two sentences, one bold phrase. What kind of day this is. |
-| 3 | `**Do this first:** the one action.` *(age · source)* Omitted only when nothing trips. |
-| 4–8 | 🔴 / 🟡 lines for trips with **nothing on the board to do** ("know it"), one line each, 🔴 first. A trip that produced or updated a task is not repeated here. |
-| 9 | `**Day:**` today's timed events, then dated items inside 7 days. |
-| 10–11 | ≤ 2 💡 lines: `💡 **[[Client]] · lens** — observation → move. *(#N)*` |
-| 12 | The coverage line, italic. Always the last line. |
+| 3 | `**Do this first:** the one action.` *(age · source)* It comes from a new alarm, or it is the most pressing task due today. Omitted only when nothing new trips and nothing is due. |
+| 4–8 | 🔴 / 🟡 lines for **new** trips with **nothing on the board to do** ("know it"), one line each, 🔴 first. A trip that produced or updated a task is not repeated here. |
+| 9 | `**Today:**` today's timed events only, in time order. Omitted on a day with none. |
+| 10 | `**Ahead:**` at most four dated items inside 7 days that need a move before their day (a launch, a deadline, a call to prepare). Not the calendar: a routine weekly call stays off. |
+| 11–12 | ≤ 2 💡 lines: `💡 **[[Client]] · lens** — observation → move. *(#N)*` |
+| 13 | The coverage line, italic. Always the last line. |
 
 Rules:
 - **Every line adds what the board cannot show.** A restated task title, a state with no action, generic advice, a machine code (`C4`, `protocol-incomplete`, `[confirm:]`) → cut or rewrite.
+- **A line is 280 characters or fewer** (lint). A 15-line cap alone is easy to meet with one line that holds four days of calendar. If a line needs more, the detail belongs on a task.
+- **New alarms only.** The header counts the trips that are new this sync (Watchboard "New and carried"); carried trips live on their tasks and take no line. A header that counts every carried blocker again reads the same every day and stops being read.
+- **Sources in plain words:** `the client group`, `the weekly call`, `Morgan's DM`. Message numbers, timecodes and channel slugs stay on the task, where the link works. The ledger id `*(#N)*` is the one code a Brief keeps.
 - **Flood day:** more trips than lines → the 🔴 lines stay, 🟡 "know it" lines collapse to one line naming the clients. Never drop a 🔴.
 - **Repeat trips** on an unchanged fact get no Brief line at all once a task carries them; the task's age is the counter.
 - **Voice:** a sharp colleague talking to you. Short sentences for Claude's own words (Simplified Technical English works well): one idea per sentence, 25 words descriptive, 20 instruction, active voice, second person. Dates never bare `M/D` (`Tue, Jun 16` inside a week; `Jun 1` older). Quoted material is exempt.
@@ -101,7 +106,7 @@ Omit an empty group. No checkboxes anywhere in the block, in any list style: the
 
 **Line shape:** `Label · item: [title](link) · state`. Labels: Social, Community, PR, KOL, SEO, Email, Creative, Strategy, Growth, Reporting. A card takes the label `standup.py` gives it. The state is the card's Copy and Design words (`copy ready, design needed`), `posted` for a card the script marks `published`, or, in progress, the next step and its date in a few words (`80% by Fri`, `client sees it tomorrow`), not who starts what when. Dates `Thu, Jun 25`, never bare `M/D`. Brief: one line per item, no tags, no names unless the name is the next step.
 
-**Links, in order:** the calendar card — the script's `link`, from `cards` for today or from `nearby` (cards within 14 days, each with its date) for an item in progress whose card sits on another day; never typed by hand → the doc, Miro, Figma or Typefully link on the task, on its cadence line (`link:`) or in `Deliverables.md` → plain text, listed under `no link:` in the Log line so the link can be added. A cadence line with neither `calendar:` nor `link:` (replies, check-ins) has no link by nature and stays off that list, so it does not repeat every day.
+**Links, in order:** the calendar card — the script's `link`, from `cards` for today or from `nearby` (cards within 14 days, each with its date) for an item in progress whose card sits on another day; never typed by hand → the doc, Miro, Figma or Typefully link on the task, on its cadence line (`link:`) or in `Deliverables.md` → plain text, listed under `no link:` in the Log line so the link can be added. **The Log names an item on the first day it has no link, not every day** (a list that repeats in every entry is a list nobody acts on); the Friday pass prints the full list once in the digest's Vault hygiene block. A cadence line with neither `calendar:` nor `link:` (replies, check-ins) has no link by nature and stays off that list. The same holds for `problems:`: a problem is named on its first day, then fixed at its source (the registry row, the cadence line) by the next Friday pass.
 
 **Failures:** script exit 3 → write the block from the cadence lines and the board anyway; post lines say `calendar unread`; Log `protocol-incomplete: standup — calendar read failed (<error>)`. Exit 2 → the same with the registry error; any other non-zero exit → as exit 3. Each `problems` entry (a project missing, archived or renamed; a pipeline ping gone, unreadable or silent since before the previous weekday) goes in the Log line. No board set up → no script run, and the Log line says `calendar: n/a`.
 
@@ -244,7 +249,7 @@ status: 🟢 | 🟡 | 🔴   ·   last_assessed: YYYY-MM-DD
 
 **Health scoring** (mechanical, per-client agent, from stored dates vs today): **🔴** if open payment loop >30d, or no client-side contact >14d on an active account, or a friction / unresolved ask carried 2+ syncs · **🟡** if exactly one warning signal (silence 7–14d, overdue deliverable, one unresolved ask) · **🟢** otherwise. `last_assessed` older than the current run = unverified. `light` clients sit 🔴 with a read naming it client-initiated. **`red-accepted:`** marks a standing acknowledged 🔴: the `❤` column keeps it; a line is earned again only when its named driver changes.
 
-**Trajectory** is the canonical home for account direction. `Through` + `After` required; `In flight` / `Ending` only when real. `as-of` bumps on every rewrite; header `confidence` is the weakest line's. `[confirm: …]` names the specific unknown, never a guess. **The main thread recomputes at the merge step** from the raw block + the run's evidence and writes the change directly; the per-client agent only returns it raw + contradicting evidence. An arc change is a C6 trip and owns that client's next team-message ⭐.
+**Trajectory** is the canonical home for account direction. `Through` + `After` required; `In flight` / `Ending` only when real. `as-of` bumps on every rewrite; header `confidence` is the weakest line's. `[confirm: …]` names the specific unknown, never a guess. **The main thread recomputes at step 4 of the sync run order** from the raw block + the run's evidence and writes the change directly; the per-client agent only returns it raw + contradicting evidence. An arc change is a C6 trip and owns that client's next team-message ⭐.
 
 **Stale-fact guard** (every sync): for every active client, scan Scope, Contract & terms, Notes, Trajectory, Health for any date ≤ today; resolve each against this run's evidence (happened / moved / overdue) and rewrite; with no evidence, mark `[confirm: <unknown>]` and create a `Decide:` task. A passed date with no resolution and no marker = `protocol-incomplete: [client] — stale dated fact ([line])`. A contract end inside 7 days is a 🔴 C1.
 
@@ -256,13 +261,13 @@ status: 🟢 | 🟡 | 🔴   ·   last_assessed: YYYY-MM-DD
 
 **Before the dispatch**, when Surfaces "Telegram chats" is set up, the main thread runs `.scripts/telegram_read.sh --since <last_run_ts ISO>` once and passes each client's dump path and state into its prompt. Without the module, each prompt's Telegram line reads `not set up`.
 
-Dispatched at CLAUDE.md §7 step 1: one full agent per `active` roster row + one light agent for all `light` rows + three shared agents (Slack-internal + DMs, calendar, recorder), all in one message, parallel. Skip archived. If the count exceeds the concurrency cap, split into waves; never drop a client.
+Dispatched at CLAUDE.md §7 step 1: one full agent per `active` roster row + one light agent for all `light` rows + three shared agents (Slack-internal + DMs, calendar, recorder), all in one message, parallel. Skip archived. If the count exceeds the concurrency cap, split into waves; never drop a client. **Batching** (CLAUDE.md §7): a lead account with live delivery has its own agent; rows with a `winding-down` arc, a support role, or the `[Agency internal]` row may share one agent, three at most. A shared agent gets one full per-client prompt block per client and returns one manifest and ten condition lines per client. The sweep is batched, never narrowed.
 
 **Models — agents read, the main thread decides.** Retrieval agents run Sonnet and return raw verbatim material (quotes + author + timestamp + permalink), no summarising, no ownership calls. Health scoring and the ten condition verdicts are mechanical and stay with the agent. All judgment runs on the main thread (Opus): coverage gate, transcript diff, extraction + attribution + disposition, trajectory recompute, entity + Deliverables writes, the Brief. Tasks need no agent.
 
 **Why parallel per client:** sequential sweeps drift (steps skipped, surfaces summarised instead of read). Shared surfaces (DMs, internal channels, calendar) are read once because per-client reads were 8× redundant.
 
-**Agents read no rule files.** Everything an agent needs is in its prompt below; the main thread substitutes the bracketed values from `System/ClientRoster.md` (role, thresholds), `System/Surfaces.md` (channels, Slack tool rule, Telegram rows) and the Log (`last_run_ts`, last sync commit). **No agent touches the task app or the client-brain repos:** the task-app pull (`System/Task app.md`, when `status: on`) runs on the main thread at merge step 6b, and the client-brain repos are write targets only (merge step 9b).
+**Agents read no rule files.** Everything an agent needs is in its prompt below; the main thread substitutes the bracketed values from `System/ClientRoster.md` (role, thresholds), `System/Surfaces.md` (channels, Slack tool rule, Telegram rows) and the Log (`last_run_ts`, last sync commit). **No agent touches the task app or the client-brain repos:** the task-app pull (`System/Task app.md`, when `status: on`) runs on the main thread (Sync run order, steps 0 and 7), and the client-brain repos are write targets only (step 9c).
 
 ### Per-client agent prompt (Sonnet)
 
@@ -392,7 +397,11 @@ You are the shared-recorder agent for the vault sync on [TODAY]. You copy [YOUR 
 Return: listed N · skipped (id + reason each) · notes written [paths] · transcripts appended [paths] · private tails [paths].
 ```
 
-### Merge step (main thread, before any write)
+### Sync run order (main thread)
+
+The one description of the order; CLAUDE.md §7 and §11 point here. Steps 1 to 6 are gates: nothing is written before them.
+
+0. **Pre-flight.** `last_run_ts` by grep (CLAUDE.md §2, the Log row; never read the Log in full) · the Telegram read, when that module is set up · the fanout, all agents in one message · while the agents run, the task-app pull read (only when `System/Task app.md` says `status: on`; its "Pull procedure"). A failed pull read → `protocol-incomplete: task app — <reason>` + a Brief line; Ingest still runs on the vault board.
 
 **A report run the evening before for the next day** (a Monday report on Sunday night) scores and buckets against the report's day: the agents' ages and conditions, `validate_tasks.py --date`, `confirm_ages.py --today`, Health `last_assessed`, Trajectory `as-of` and the standup date. The Brief header and the Log keep the shell clock.
 
@@ -403,13 +412,13 @@ Return: listed N · skipped (id + reason each) · notes written [paths] · trans
 4. **Trajectory recompute (blocking).** For every message-scoped client, recompute `## Trajectory` from the raw block + merged evidence; changed or contradicted → write it. Fail loudly (`protocol-incomplete: [client] — trajectory [reason]`) on: block missing · contradicted but unreconciled · `as-of` >30d · recompute skipped.
 5. **Tag-routing.** Shared-surface findings → per-client buckets by tag (two tags → both, logged once). Resolve "unclear-client" by roster + context; still unclear → most likely client + a log flag. Cross-refs dedup to one client by §9a; flag, never merge.
 6. **Cross-client triggers** (Intelligence "Analysis triggers") from the merged view. Pool 💡 candidates → rank by leverage → ≤ 2 after ledger dedup.
-6b. **Task-app pull** (only when `System/Task app.md` says `status: on`): run its pull procedure and apply your app actions to `/Tasks.md` before Ingest reconciles, so a task you closed or moved in the app is not re-created or rolled. A failed read → `protocol-incomplete: task app — <reason>` + a Brief line; Ingest still runs on the vault board.
-7. **Ingest** (CLAUDE.md §3): read `/Tasks.md` in full; extract every candidate from the raw manifests; ownership per Schemas; reconcile; disposition; write; validator. **Client-ask check (blocking):** every row of every CLIENT ASKS list appears in the ledger, `not-a-task` included. When the task app is on, push this run's new tasks, bullet-1 rewrites and closures to it per `System/Task app.md`, in the same run.
+7. **Ingest** (CLAUDE.md §3): read `/Tasks.md` in full; apply the task-app pull (module on) and the backtick overrides first, so a task you closed or moved in the app is not re-created or rolled; extract every candidate from the raw manifests; ownership per Schemas; reconcile; disposition; write; validator. **Client-ask check (blocking):** every row of every CLIENT ASKS list appears in the ledger, `not-a-task` included. When the task app is on, push this run's new tasks, bullet-1 rewrites and closures to it per `System/Task app.md`, in the same run.
 8. **Entity + Deliverables writes** (CLAUDE.md §5, §8): Timeline appends, Current Understanding rewrites on material change, Deliverables blocks, registry rows. Wiki-links validated first. Then the "Changed this run" list.
-8b. **Pre-flight bookkeeping** (CLAUDE.md §7 steps 2–5, each one not yet run this sync): the done-sweep (§4), the Deliverables reconcile + stale-fact guard (§8), `lint vault` (a `rotation-overdue` line → `python3 .scripts/rotate.py` in the same run), the Index refresh (§15). Each gets its line in the Log entry. Lint and the Index may say `inherited from <run>` when an earlier run the same day did them; any other skip is protocol-incomplete.
+8b. **Bookkeeping:** the done-sweep (§4), then the Deliverables reconcile + stale-fact guard (§8). Each gets its line in the Log entry.
 9. **Brief** → top of `/Tasks.md` + chat. Weekly digest in chat on Monday / Friday.
 9a. **Standup** (day's first sync only; CLAUDE.md §7a): `python3 .scripts/standup.py --date <the report's day>` (today, or tomorrow for a report run the evening before for it; only when the content-calendar board is set up), then each client's `### Standup` per "The Standup", headed with that day, reading the old block for Done before replacing it. A same-day sync skips the step and says so in the Log line.
-9b. **Client-brain push** (optional module, `System/BrainSync.md`) on the day's first sync of each day a repo's Surfaces row names (for example Mon, Wed, Fri); its hash goes in the Log entry. Other days: `Client brains: no push (<day>)`. No module: `Client brains: n/a`.
+9b. **Final gates, on the finished board.** `python3 .scripts/validate_tasks.py` after the last `/Tasks.md` write (the Brief and the standup included). Then `python3 .scripts/lint.py --write`, which replaces `/System/Vault hygiene.md`; a `rotation-overdue` line → `python3 .scripts/rotate.py` in the same run; then the judgment checks, appended under `## Judgment checks`. Then the Index refresh (§15), inside its limits. The Log entry quotes both scripts' summary lines; a typed "lint ✓" is a soft assertion. Lint runs here, after the Brief, so its Brief contract reads today's Brief and not yesterday's, and before the Log entry is appended, so it does not flag the run's own missing commit. Lint and the Index may say `inherited from <run>` when an earlier run the same day did them; any other skip is protocol-incomplete.
+9c. **Client-brain push** (optional module, `System/BrainSync.md`) on the day's first sync of each day a repo's Surfaces row names (for example Mon, Wed, Fri); its hash goes in the Log entry. Other days: `Client brains: no push (<day>)`. No module: `Client brains: n/a`.
 10. **Log entry** (sweep shape) → run-commit → write-claim check → push (sync runs, private vault remote only; CLAUDE.md §3).
 
 **Sources rule:** Slack-derived items cite channel + permalink. Inbox-derived tasks get `✅ ADDED` appended to the source bullet.
@@ -427,29 +436,29 @@ Mandatory when a note has both `### Meeting summary` and `### Transcript`; the m
 
 ### Sweep entry (sync) — maximum 40 lines
 
-A checklist, not prose. Anything worth keeping lives in its canonical home; the entry proves what the run checked and wrote. Lines for a module you have not set up are left out.
+A checklist, not prose. Anything worth keeping lives in its canonical home; the entry proves what the run checked and wrote. Lines for a module you have not set up are left out. The header's `<one line>` is 200 characters or fewer: the day's two or three headlines, not the run. The header opens with the trigger word (`sync`, `sync (update)`, `daily report`, `Monday report`, `Friday report`), because the baseline grep reads it: `grep -n -m1 -E '^## \[[^]]+\] (sync|daily report|Monday report|Friday report)' System/Log.md`.
 
 ```
 ## [YYYY-MM-DD HH:MM] sync — <one line> | window: <from ISO> → <to ISO>
 - Baseline: last_run_ts = <entry> · Tasks.md diff vs <hash>: <N insertions / N deletions | none>
 - Client brains: <repo> ✓ <hash> | frozen | no push (<day>) | n/a · Telegram (live): <client> ✓N / ✗ empty / ⊘ failed · unregistered: <N>
-- task app: N events · N completions · N comments · N new · N date moves (only when System/Task app.md says status: on)
+- task app: N events · N completions · N comments · N new · N date moves · cross-check N open = N on the board · vault → app: N added, N updated, N completed, N failures | protocol-incomplete: task app — … (only when System/Task app.md says status: on)
 - Fanout: N agents (full: …; light: …; shared 3) · Slack tool: <name> · read-FAILED rows: <list | 0>
 - Coverage gate: <all rows accounted | gaps …> · mention-harvest: <…| none>
-- Conditions: N tripped (🔴 N / 🟡 N) · N clear · N unverifiable · carried open questions: <client N, …> · retired this run: <client N | none>
-  - <Client>: C1 t/c/u · C2 … · C10 (+ the reason for each u)
+- Conditions: N new (🔴 N / 🟡 N) · N carried · N clear · N unverifiable · carried open questions: <client N, …> · retired this run: <client N | none>
+  - <Client>: C1 t/c/u · C2 … · C10 (+ the reason for each u; `new` after each trip that the previous sweep entry shows clear or one colour lower)
 - Recorder: N listed · skipped N (short / duplicate / archived / held) · N notes written · N transcripts appended · private tails <paths | none> | protocol-incomplete: recorder — … · calendar meetings with no note: <list | none> · transcript diff: <yes: note | n/a>
 - Calendar: <window> · N events · new / cancelled: …
 - Dispositions: N create / N update / N watch / N assist / N not-a-task
-  - <one line per candidate: disposition — title — owner step — source>
+  - <one line per disposition class, its candidates separated by ` · `: short title (source)>. Every candidate is named once; an unnamed one is undisposed.
 - Client asks: N across manifests · N in ledger ✓ | protocol-incomplete: client-ask dropped — …
 - Done-sweep: N → archive · N Delivery-log rows
-- Standup: <clients> · today N · in progress N · done N · calendar ✓ | n/a | skipped (same-day sync) | protocol-incomplete … · no link: <items | none> · dropped: <items | none> · problems: <… | none>
-- Validator: N passed · N warnings · N errors — <code + line → fixed / accepted / deferred + reason>
+- Standup: <clients> · today N · in progress N · done N · calendar ✓ | n/a | skipped (same-day sync) | protocol-incomplete … · no link (new today): <items | none> · dropped: <items | none> · problems (new today): <… | none>
+- Validator: N passed · N warnings · N errors — <code + line → fixed / accepted / deferred + reason> (the script's line, from the run after the last `/Tasks.md` write)
 - Intelligence: N candidates → N 💡 (≤ 2) · repeats blocked N · detectors: procrastination <…> · renewal <…> · exec ping <…>
 - Ledger: N added · N state changes
 - Trajectory: <client arc as-of …> · Health: <client 🟢/🟡/🔴 …>
-- Lint + Index: ✓ | inherited from <run> · rotation: <ran, N entries → archive | not due>
+- Lint: <the script's line: `lint: N checks · N clean · N with offenders`> + <each offender section named: fixed / triage / owed to you> | inherited from <run> · Index: refreshed, N lines | inherited · rotation: <ran, N entries → archive | not due>
 - push: <private remote> | none (the vault has no remote) | protocol-incomplete: push — <reason>
 - protocol-incomplete: <list | none>
 - Writes: <paths>

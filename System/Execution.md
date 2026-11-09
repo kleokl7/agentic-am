@@ -8,14 +8,14 @@ Loaded for any **execution ask**: work a task, draft or produce a deliverable, p
 
 1. Run the §11 client-scoped read path: roster row → `Deliverables.md` (Health, Scope, Contract, Trajectory) → `/Companies/[Client].md` + relevant `/People/` → the client's `/Tasks.md` section → the 2–3 newest meeting notes.
 2. Resolve aliases (`System/Aliases.md`; the dangerous pairs in CLAUDE.md §5) and conflicts (§9a). Ownership per Schemas "Ownership". Personal boundary always.
-3. Widen only on need: one Slack channel by `channel_id` (Surfaces.md); the client's newest Telegram read (the last sync's dump or a Desktop export, when Surfaces "Telegram chats" is set up — say its date) when the ask turns on what the client last said; calendar via connector. The recorder only when you ask (the sync owns the sweep). External read tools (for example an X/Twitter API) only when asked or genuinely needed.
+3. Widen only on need: one Slack channel by `channel_id` (Surfaces.md); the client's newest Telegram read (the last sync's dump, a fresh read-only `.scripts/telegram_read.sh --since <ISO>` run if that dump is too old, or a Desktop export, when Surfaces "Telegram chats" is set up — say its time) when the ask turns on what the client last said; calendar via connector. The recorder only when you ask (the sync owns the sweep). External read tools (for example an X/Twitter API) only when asked or genuinely needed.
 
 **The failure mode is ceremony, not blindness** — don't re-read the world for a small ask, and don't fan out.
 
 ## 2. Task state while executing
 
-- **Find the task first** — dedup per CLAUDE.md §3 against `/Tasks.md` and the archive (30 days). Match → work under it. No match + self-owned → create it (`[ ]`, `📅` today, a priority marker) before starting; it reaches the secondary task app per §7.
-- **On start:** `[/]`, roll `📅` to today. **Progress:** one dated plain sub-bullet per session (never a backtick — that channel is yours). **Blocked:** `[/]` → `[>]` + `#waiting` + a blocker note naming who.
+- **Find the task first** — dedup per CLAUDE.md §3 against `/Tasks.md` and the archive (30 days). Match → work under it. No match + self-owned → create it (`[ ]`, `📅` today, a verb-first title, one priority level) before starting; it reaches the secondary task app per §7.
+- **On start:** `[/]`, roll `📅` to today. **Progress:** rewrite bullet 1 in place with the state and the next move (the context contract allows two bullets; a dated third bullet is a validator warning). Never a backtick: that channel is yours. **Blocked:** `[/]` → `[>]` + `#waiting`, and bullet 1 names who holds it.
 - **Done:** `[x]` only on your explicit word or a confirmed delivery event. **Producing a draft is not done** — the task stays `[/]` until you ship it or say shipped.
 - **Validate every write:** `python3 .scripts/validate_tasks.py`; errors fixed or logged `protocol-incomplete`; warnings dispositioned. Then the "Tasks written/changed this run" chat summary.
 
@@ -57,7 +57,7 @@ Canonical home (§13); created on first need; agency-internal → `/[Agency inte
 
 - The go names the item ("send it", "post that"). A broad "handle it" authorizes the *work*, never the *send*.
 - **One go = one send** — never generalizes to the next message or session.
-- Reads are unrestricted inside the registry. After a send: dated note under the task; a delivery → Delivery-log row.
+- Reads are unrestricted inside the registry. After a send: bullet 1 of the task says what went out and when; a delivery → Delivery-log row.
 - Writes to your own secondary task app (`System/Task app.md`, when on) are bookkeeping that mirrors the board, not sends.
 - **Subagents never send anything** — they return drafts.
 
@@ -86,7 +86,7 @@ Canonical home (§13); created on first need; agency-internal → `/[Agency inte
 Same rails as any writing run:
 
 - Task direct-writes + the "Tasks written/changed this run" chat summary.
-- **Secondary task app:** when `System/Task app.md` says `status: on`, every task this run creates also goes to the app in the same run (label, priority, due, description), and its ID joins the module's ID map; a task this run closes is completed there too.
+- **Secondary task app:** when `System/Task app.md` says `status: on`, every task this run creates also goes to the app in the same run (label, priority, due, description), and its ID joins the module's ID map (`System/Task app map.md`); a bullet-1 rewrite adds a dated entry to the app description; a task this run closes is completed there too. Name the count in the Log entry.
 - Entity / Deliverables changes direct-written with the "Changed this run" list (CLAUDE.md §6); wiki-link validation.
 - A non-sweep `/System/Log.md` entry (≤ 6 lines, `last_run_ts` unmoved) + one run-commit + write-claim check.
 

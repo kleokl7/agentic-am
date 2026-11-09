@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Mechanical lint checks for the vault (System/Schemas.md "Lint vault").
 
-Prints markdown sections; the lint step merges this output verbatim into
-/System/Vault hygiene.md and adds the judgment-only checks on top. Deterministic:
+Prints markdown sections; with `--write` it replaces /System/Vault hygiene.md with
+them itself, and the lint step adds the judgment-only checks on top. Deterministic:
 every section emits `0 offenders` or an offender list — no soft assertions.
-Read-only: lint never edits a file.
+Lint never edits any other file.
 
-Usage: python3 .scripts/lint.py [--date YYYY-MM-DD]
+Usage: python3 .scripts/lint.py [--date YYYY-MM-DD] [--write]
   --date runs the date-based checks as of that day (the shipped scaffold is frozen at
   2026-06-24: `--date 2026-06-24`). Git and file-age checks still use the real clock.
+  --write puts the sections in /System/Vault hygiene.md under a `last_lint:` line and
+  prints one summary line (`lint: N checks · N clean · N with offenders`). The Log
+  entry quotes that line; a typed "lint ✓" is a soft assertion.
 Covers: frontmatter drift, stale verification (entities linked to on-book clients),
 broken wiki-links, timeline order, duplicate Timeline sections, missing Source
 lines, Inbox age (unprocessed bullets), Index refresh age, Surfaces registry
@@ -18,8 +21,10 @@ file size, roster completeness + threshold cells, frontmatter value catalogues,
 run-commit presence, relative-time phrases, stale dated facts, trajectory stale,
 delivery-log gap, Log order, unlogged runs, write-claim mismatch (paired by
 timestamp), timestamp drift, dead local paths, archived clients left at the vault
-root, Watchboard tuning staleness, state-cell bloat, the Brief contract, Spend
-blocks + advice-ledger integrity.
+root, Watchboard tuning staleness, state-cell bloat, the Index contract (open items
+only), un-triaged surfaces older than 14 days, trial rule files past their review
+date, the Brief contract (line count and line length), Spend blocks + advice-ledger
+integrity.
 Excluded by design: the personal-boundary paths (CONFIG), dot-folders.
 
 Set the CONFIG block once for your vault; everything else is schema. The testable
@@ -28,6 +33,7 @@ rules live in .scripts/lint_rules.py (tests: .scripts/tests/test_lint_rules.py).
 import argparse
 import datetime
 import glob
+import io
 import os
 import re
 import subprocess
@@ -54,6 +60,8 @@ MAX_LIST = 20             # offenders listed per section before "…plus N more"
 CELL_CAP = 200            # state-table cells (Schemas "Lint vault")
 BRIEF_MAX_LINES = 15
 BRIEF_MAX_CARDS = 2
+BRIEF_MAX_LINE_CHARS = 280
+HYGIENE = "System/Vault hygiene.md"
 WINDOW_DAYS = 45          # delivery-log gap trailing window
 # -------------------------------------------------------------------------------
 
@@ -212,8 +220,10 @@ def main(argv=None):
     global TODAY
     parser = argparse.ArgumentParser(
         description="Mechanical lint for the vault (System/Schemas.md \"Lint vault\"). "
-                    "Prints markdown sections for /System/Vault hygiene.md; read-only.")
+                    "Prints markdown sections; --write puts them in /System/Vault hygiene.md.")
     parser.add_argument("--date", help="run the date-based checks as of YYYY-MM-DD (default: today)")
+    parser.add_argument("--write", action="store_true",
+                        help="replace /System/Vault hygiene.md with the sections and print one summary line")
     args = parser.parse_args(argv)
     if args.date:
         try:
@@ -222,7 +232,16 @@ def main(argv=None):
             print("lint: --date must be YYYY-MM-DD", file=sys.stderr)
             return 2
     os.chdir(VAULT)
+    real_stdout = sys.stdout
+    if args.write:
+        sys.stdout = io.StringIO()   # every emit() below lands in the buffer, then in the file
+    try:
+        return _run(args, real_stdout)
+    finally:
+        sys.stdout = real_stdout
 
+
+def _run(args, real_stdout):
     # ---- roster (parsed once; several checks key off it) --------------------------
     # Column order in ClientRoster.md "## Active clients": Client | Status | thresholds | …
     roster_text = read_or_empty("System/ClientRoster.md")
@@ -682,7 +701,8 @@ def main(argv=None):
             named[f] = read(f)
     for f in sorted(glob.glob(os.path.join(memory, "*.md"))):
         named["memory/" + os.path.basename(f)] = read(f)
-    dead, dead_info = lint_rules.dead_paths(named, os.path.exists, os.path.expanduser("~"), KNOWN_OFFLINE_PATHS)
+    dead, dead_info = lint_rules.dead_paths(named, os.path.exists, os.path.expanduser("~"), KNOWN_OFFLINE_PATHS,
+                                               os.listdir)
     emit("Dead local paths (System/ rule files + Claude memory)", dead + dead_info)
 
     # ---- 21c. archived clients left at the vault root ---------------------------------------------
@@ -722,10 +742,26 @@ def main(argv=None):
                     cell_off.append(f"`{f}`:{no} — cell is {len(c)} chars (cap {CELL_CAP}): {c[:60]}…")
     emit(f"State-cell bloat (table cells over {CELL_CAP} chars in roster / Surfaces / Watchboard / BrainSync)", cell_off)
 
+    # ---- 23b. the Index contract ---------------------------------------------------------------
+    # The Index is a dashboard of open cross-client items. Paid invoices and run
+    # history belong in their canonical homes, which already hold them.
+    emit(f"Index contract (open items only · cells ≤ {lint_rules.INDEX_CELL_CAP} chars · bullets ≤ "
+         f"{lint_rules.INDEX_BULLET_CAP} chars · no resolved rows)",
+         lint_rules.index_offenders(read_or_empty("System/Index.md")))
+
+    # ---- 23c. un-triaged surfaces older than 14 days -------------------------------------------
+    emit("Un-triaged surfaces older than 14 days (decide at the Friday pass)",
+         lint_rules.untriaged_aging(read_or_empty("System/Surfaces.md"), TODAY))
+
+    # ---- 23d. trial rule files past their review date ------------------------------------------
+    emit("Trial reviews overdue (`status: trial` with a passed `review:` date)",
+         lint_rules.overdue_reviews({f: read(f) for f in sorted(glob.glob("System/*.md"))}, TODAY))
+
     # ---- 24. the Brief contract ------------------------------------------------------------------
     # The Brief is the `> [!brief]` callout above the first `## Client` heading in Tasks.md
     # (optionally under a `## Brief` heading so it folds in Obsidian), replaced on the
-    # day's first sync. ≤ 15 lines, ≤ 2 💡 lines each citing a ledger id, coverage line last.
+    # day's first sync. ≤ 15 lines of ≤ 280 characters, ≤ 2 💡 lines each citing a ledger id,
+    # coverage line last.
     brief_off = []
     card_ids = []
     brief_lines = []
@@ -752,9 +788,11 @@ def main(argv=None):
                 card_ids.append(int(idm.group(1)))
             else:
                 brief_off.append(f"`Tasks.md` — \U0001f4a1 line with no ledger id `*(#N)*`: {c.strip()[:70]}…")
+        brief_off += lint_rules.brief_long_lines(brief_lines[1:], BRIEF_MAX_LINE_CHARS)
         if not re.search(r"checked \d+ of \d+", brief_lines[-1], re.I):
             brief_off.append("`Tasks.md` — the Brief's last line is not the coverage line (`Checked N of M clients, …`)")
-    emit(f"Brief contract (≤ {BRIEF_MAX_LINES} lines · ≤ {BRIEF_MAX_CARDS} \U0001f4a1 with ledger ids · coverage line last)", brief_off)
+    emit(f"Brief contract (≤ {BRIEF_MAX_LINES} lines of ≤ {BRIEF_MAX_LINE_CHARS} chars · ≤ {BRIEF_MAX_CARDS} \U0001f4a1 with ledger ids · "
+         f"coverage line last)", brief_off)
 
     # ---- 25. Spend blocks + advice-ledger integrity --------------------------------------------------
     ledger = "System/Advice ledger.md"
@@ -792,6 +830,14 @@ def main(argv=None):
 
     print("---\n*Mechanical lint by `.scripts/lint.py` — judgment checks (delivery-log lag, "
           "health early-warning, transcript gates, Index canonical-home audit) run separately by Claude.*")
+    if args.write:
+        body = sys.stdout.getvalue()
+        with open(HYGIENE, "w", encoding="utf-8") as fh:
+            fh.write(f"last_lint: {NOW.strftime('%Y-%m-%d %H:%M')}\n\n{body}")
+        sections = body.count("\n## ") + body.startswith("## ")
+        clean = body.count("0 offenders.")
+        print(f"lint: {sections} checks · {clean} clean · {sections - clean} with offenders → {HYGIENE}",
+              file=real_stdout)
     return 0
 
 

@@ -32,6 +32,7 @@ The Watchboard keeps the sync **honest** (nothing slips silently). This file mak
 ```
 
 - **Max 2 per sync**, ranked by leverage, not recency; a line that can only run today outranks one that keeps. One per client unless something exceptional fires twice.
+- **Plain words, 280 characters or fewer** (Templates "The Brief"): name the place (`the client group`, `the weekly call`), not the message number or the timecode. Those stay on the linked task and in the ledger row.
 - Lens tags: `idea` `unblock` `coach` `upsell` `free-value` `flag` `spend` `ping` `prep` `win` `quality` `renewal` `push`.
 - **`*(#N)*` = the advice-ledger row id, mandatory.** A line without a ledger row does not exist; lint fails it.
 - A 💡 that implies an action also becomes a task carrying `(#N)` in bullet 1.
@@ -47,6 +48,7 @@ One row per idea, coaching note, upsell, nudge or call-out ever offered: id · d
 - **Row cap: 200 characters**, the whole line. The row is a dedup key, not a story; closure detail goes in the Log entry that closed it.
 - **Task linkage:** a task carrying `(#N)` updates the row's State at the done-sweep that closes it (`System/CLAUDE.md` §4). An `open` row on an archived client expires on the next lint.
 - **Expiry:** `open` and untouched 14 days → `expired` on the next weekly.
+- **Live table and archive.** The ledger loads on every sync, and after a few months most of its rows are closed. `System/Advice ledger.md` keeps every `open` row, every `declined` row (a decline blocks a re-offer for good), and every row offered in the last 30 days. The Friday pass moves the other rows to `/Archive/Advice ledger archive.md`, same columns, ids unchanged. The dedup reads the live table; when a candidate looks like an old idea for the same client, grep the archive for the client name before offering it. Ids are never reused: the next id is the highest id in the live table or the archive, plus one.
 - You answer in chat or with a backtick on the linked task; either updates the row on the next sync.
 
 ## Detectors (mechanical inputs to the lenses)

@@ -473,6 +473,10 @@ class VaultRegistryTests(unittest.TestCase):
         for path in VAULT.glob("*/Deliverables/Deliverables.md"):
             client = path.parts[-3]
             for line in path.read_text(encoding="utf-8").splitlines():
+                # Cadence lines only (`- Label · deliverable · days …`). A Notes sentence
+                # that happens to hold "calendar: Wed …" is not a cadence source.
+                if not re.match(r"- [A-Z][A-Za-z]+ · ", line):
+                    continue
                 for match in re.finditer(r"(?:calendar: ([^·]+?)|link: ([^·]+?) report)\s*(?:·|$)", line):
                     named.add((client, (match.group(1) or match.group(2)).strip()))
         self.assertEqual(sorted(named - sources), [])
