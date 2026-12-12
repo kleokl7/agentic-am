@@ -3,7 +3,7 @@
 
 Usage: python3 .scripts/resort_timeline.py <file.md> [<file.md> ...]
 Mechanical fix per Schemas.md "Lint vault" (direct-write class). Date key per entry:
-the latest date mentioned in the entry's first line (handles "X to Y" ranges);
+the leading date or earliest fallback in the entry's first line (handles "X to Y" ranges);
 month-only dates (YYYY-MM) sort as the 1st. Stable: same-key entries keep order.
 """
 import re
@@ -33,7 +33,7 @@ def entry_key(block: str):
     dates = DATE_RE.findall(first_line)
     if not dates:
         return None
-    return max(d if len(d) == 10 else d + "-01" for d in dates)
+    return min(d if len(d) == 10 else d + "-01" for d in dates)
 
 
 def resort(path: str) -> bool:

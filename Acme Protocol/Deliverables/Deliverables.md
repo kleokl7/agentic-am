@@ -12,7 +12,7 @@ last_updated: 2026-06-24
 *Per the signed SOW (2026-06-01). You lead; [[Riley]] co-leads Mon–Thu.*
 
 **Daily standup** — the sync builds Acme Protocol's `### Standup` from these lines (`System/CLAUDE.md` §7a):
-- Social · Daily post · every day · calendar: Acme Protocol
+- Social · Daily post · every weekday · calendar: Acme Protocol
 - Social · 10–15 replies · Mon–Fri
 - Community · Usage-metrics recap to Dana · Fri
 
@@ -31,9 +31,9 @@ Retainer: `$X/month` · Cycle: 1st to month end · `term_start: 2026-06-01` · `
 ## Delivery log
 | Date | Deliverable | Source |
 |---|---|---|
-| 2026-06-23 | Launch banner set (five sizes) | Acme client group, Jun 23 |
-| 2026-06-23 | Daily post + 12 replies | Calendar card, Jun 23 |
-| 2026-06-20 | Q2 usage-metrics recap to Dana | [[Acme Protocol weekly sync, 2026-06-20]] |
+| 2026-06-23 | Launch banner set (five sizes) | Acme client group, Jun 23 · acme-banner · 2026-06-23 |
+| 2026-06-23 | Daily post + 12 replies | Calendar card, Jun 23 · acme-post · 2026-06-23 |
+| 2026-06-20 | Q2 usage-metrics recap to Dana | [[Acme Protocol weekly sync, 2026-06-20]] · acme-metrics · 2026-06-20 |
 | 2026-06-18 | Extra launch teaser thread (+) | Slack, client channel |
 
 *Out-of-scope items carry a `(+)` suffix. Rows are direct-written at done-sweep time (`System/CLAUDE.md` §4).*

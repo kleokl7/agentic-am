@@ -5,80 +5,22 @@ project_id: "[your-project-id]"
 last_pull_utc:
 ---
 
-# Task app — an optional secondary task app (OPTIONAL module)
+# Task app
 
-**`/Tasks.md` in the vault is always the task tracking location.** The sync reads and writes it, the validator gates it, and the dedup, done-sweep and archive run on it, whether or not a second app is on. This module adds an optional **secondary task app** that mirrors the board, for people who would rather tick, reschedule and comment on a phone or in a dedicated app. Whether to use one is your choice; the vault works the same without it.
-
-Todoist is the worked example below. Any app with an MCP connector that can read its activity, create and complete tasks, set labels, due dates and priorities, and write a description works the same way: swap the tool names.
-
-## Turn it on or off
-
-- **`status: off`** (shipped default): no step runs, nothing is logged about it, and the orchestrator does not load this file. Delete the file if you never want the option.
-- **`status: on`**: the orchestrator loads this file on every sync and on any run that creates, rewrites or closes a task (execution, `process`, ad-hoc runs included). Fill `project_id`, follow "Setup", then run `pull task app` once.
-- Turning it off later: set `status: off`. The app's project stays as it is; archive it by hand if you want. Nothing in the vault changes, because the vault already holds every task.
+The board works by itself. Enable this optional mirror by choosing one private project, authorizing its connector, filling in the ID and setting `status: on`. On first use, preview matches before creating anything. Disable by setting `status: off`. Keep the project intact.
 
 ## Setup
 
-- **Where:** one project in the app (frontmatter `project_id`). On Todoist Free the activity history is short: a read older than about a week fails (`PREMIUM_ONLY`), so a long gap between syncs needs the cross-check in the pull procedure to catch up.
-- **Client = label**, one per client, named like the board's `## [Client]` sections. Active clients one colour, archived clients a muted one. Your own non-client project sections take the internal account's label unless you give them their own. **Label order = the `Tasks.md` client order**; a new client label goes into its board slot.
-- **A "Today + Coming up" filter** (favourite) so the app opens on the same view the board gives: for Todoist, `today | overdue, !today & !overdue & !no date, #<project> & no date` — three lists in one view, with the undated list limited to the project.
-- **State labels:** `waiting` (= `#waiting` or `[>]`), `deliverable` (= `#deliverable`), `upsell` (= `#upsell`). `[/]` shows as "In progress." at the start of the description.
-- **Priority:** 🔺 p1 · ⏫ p2 · 🔼 p3 · 🔽 p4 (⏬ also reads as p4). The meaning of each level is the board's (`System/Schemas.md` "Task format"); every open task carries one marker, in the vault and in the app.
-- **Due:** `📅` = the app's due date. `🔁` = a recurring due string (`every weekday`, `every mon, wed, fri`, `every other mon` …).
-- **Description = your reading copy, not the vault's.** Dated entries, **newest at the top**, one blank line between them: `Jun 24 — **key phrase** rest of the sentence.` The oldest entry is the origin (bullet 2 on the board), told in words: who asked, where, when.
-  - **Leave out everything that serves only the vault:** message numbers, call timecodes, ledger ids (`(#N)`), channel slugs, `Source:` clauses, `[[ ]]` links, and relative words like "today" (the entry's date carries the time). Name the place in plain words instead ("in the client group", "on the weekly call").
-  - The references stay in `Tasks.md`, which keeps its own two-bullet format (`System/CLAUDE.md` §3).
-  - **A context update adds a new dated entry at the top;** it never rewrites the older entries. Keep about the four newest; drop the oldest middle entries before the origin line.
-- `Tasks.md` carries no app IDs on its lines; the ID map (`System/Task app map.md`) links them.
+Map each client to a label. Keep state labels `waiting`, `deliverable` and `upsell` separate. Mirror the visible title, active rule, planned date and priority from [[System/Task rules]]. Map 🔺 to P1, ⏫ to P2, 🔼 to P3 and 🔽 to P4, accounting for the connector’s priority numbering. Preserve manual notes, comments and the original request. Prepend a dated progress note only when facts change.
 
-## Direction
+## Pull procedure
 
-You may act in either place. The vault stays the record: after a sync, the app never holds a task the vault lacks, and an app-only task is copied into `Tasks.md` on the next pull. If the same field changed in both places since the last pull, the later change wins and the chat names it.
-
-### App → vault (your actions in the app, copied on every pull)
-
-| Your action in the app | Vault edit in `Tasks.md` |
-|---|---|
-| Completes a task | `[x]` + `✅ <date>`; swept on the next sync as usual |
-| Completes a recurring task | `📅` → the app's next date; no `[x]` |
-| Changes the due date | `📅` → the new date, re-bucket |
-| Removes the due date | drop `📅`, move to Backlog |
-| Changes priority | the priority marker per "Setup" |
-| Adds a comment | a backtick bullet under the task, verbatim: `` - `<comment>` ``; then the overrides apply (`System/CLAUDE.md` §10: Done, Moved to, Not mine, Waiting on …) |
-| Adds or removes `waiting` / `deliverable` | `#waiting` / `#deliverable` on the line |
-| Adds a task | a new task in the section its client label names, `📅` from the app; add its ID to the map file |
-| Deletes a task | remove it from `Tasks.md`; treat it as `Not a task` for the 30-day dedup |
-| Edits title or description | copy the title; a description edit is lost on the next bullet-1 rewrite, so use comments to talk to the vault |
-
-### Vault → app (so the two stay duplicates)
-
-- **Every task any run creates** (sync, execution, `process`, ad-hoc) goes to the app in the same run, with its client label, priority, due and description, and its ID joins the map file. A run that writes a task and skips the app is `protocol-incomplete: task app — <task> not pushed`.
-- **A bullet-1 rewrite** adds a new dated entry at the top of the app description (format above), a day-count refresh included.
-- **A task the vault closes** (backtick `Done`, a delivery event) is completed in the app.
-- Nothing else is pushed: board order, buckets and the Brief stay vault-only.
-
-## Pull procedure (every sync, before Ingest; also on "pull task app")
-
-1. Read the app's activity from `last_pull_utc` to now for the project, all event types, paginated to the end (Todoist: `find-activity`). Then the comments for the same window (`find-activity` with `objectType: comment`).
-2. For each event, look up the task ID in `System/Task app map.md` with grep and apply the "App → vault" table. An ID not in the map with `added` = a new task from you.
-3. Cross-check: list the project's open tasks (all pages; Todoist: `find-tasks`) against the open tasks on the board, by count and by title (`N open = N on the board`). An open vault task with no match in the app and no event = flag it in chat, never guess.
-4. Set `last_pull_utc` to the read time. Name the pull in the Log entry: `task app: N events · N completions · N comments · N new · N date moves`.
-5. A failed or denied read = `protocol-incomplete: task app — <reason>` in the Log and a line in the Brief. Never a silent pass.
-
-The pull runs before Ingest so your app actions count as your own edits (source precedence 1–2, `System/CLAUDE.md` §9a) before the sweep's candidates are reconciled.
+1. For `pull task app`, every sync and before writing a mirrored task, check project identity, permissions and recent activity. Read all pages of open tasks, completions, changes, deletions and comments since the last successful cutoff with overlap. Verify missing IDs individually. Reconcile the open list and archive after an activity gap. Missing data cannot establish a deletion.
+2. Use the same stable local keys in all snapshots. Store the returned ID on the task as `app_id`. Match it first, then verify client and identity. Resolve title collisions and possible recurring successors before writing. Use [[System/Task app map]] only to migrate older links.
+3. Before changing the saved baseline, normalize local and remote snapshots to the fields in `System/State/tasks.json`. Sort labels and comment IDs. Include description hashes when available. Run `python3 .scripts/workflow.py compare --snapshots LOCAL REMOTE`. Exit 1 with differences means review the proposed changes. Pull user edits, push verified local changes, and keep both sides of a conflict until resolved. Preserve a removed due date unless it leaves a waiting item without its next check.
+4. Reconcile every completed occurrence with the board. Closing a personal action leaves unverified outcomes open. For a routine, check the actual next slot and preserve the external recurrence. Keep off-calendar work paused until its restart condition is met.
+5. Under the writer lock, recheck activity. Apply only the approved differences and verify fields by ID. On a timeout, check whether the change already happened before retrying. Persist the returned ID, operation evidence and new comparison baseline only for verified writes. Keep unresolved operations for the next pass. Update `last_pull_utc` only after a complete pull. Flag partial reads and unresolved conflicts.
 
 ## Friday drift check
 
-The Friday sync checks the week from the Log entries and chat:
-
-- a `task app:` line on every sync, and no `protocol-incomplete: task app`;
-- comments that did not reach `Tasks.md`, and completions or date moves that drifted;
-- tasks a run created that never reached the app;
-- reads that failed on the activity-history limit;
-- a task open in the app and closed in the vault, or the reverse (the count-and-title cross-check).
-
-Each drift found is fixed in the same run and named in the Log entry.
-
-## ID map
-
-The map lives in its own file, `System/Task app map.md`, so this file stays small: the orchestrator loads the rules on every run that touches a task, and a map of a few hundred rows would ride along each time. **Look IDs up with grep; never load the map in full.** New rows go at its bottom, under a line that names the run. A closure, a retitle or a reopen is a dated line below the tables.
+Compare IDs, states, labels, priorities, dates, recurrence rules and user comments. Review unresolved operations and disabled routines. A mirror must never send messages or close a client commitment by inference.

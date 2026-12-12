@@ -1,27 +1,27 @@
 # Execution — working client tasks
 
-Loaded for any **execution ask**: work a task, draft or produce a deliverable, prepare comms, research for a client, run a marketing/PR skill. Companion to `System/CLAUDE.md` §11 "Ad-hoc asks" (the cheap *read* path); this file pins how to *work* once reading is done. The sync never loads it.
+For an execution request, load only the account, task and evidence needed. A status check alone stays read-only.
 
 **One principle:** the vault protocols govern **state** (tasks, entities, deliverables, logs); execution produces **work** (drafts, documents, messages, research). Every work product gets a home, task state tracks the work, and nothing sends or publishes without an explicit go.
 
 ## 1. Orient
 
-1. Run the §11 client-scoped read path: roster row → `Deliverables.md` (Health, Scope, Contract, Trajectory) → `/Companies/[Client].md` + relevant `/People/` → the client's `/Tasks.md` section → the 2–3 newest meeting notes.
-2. Resolve aliases (`System/Aliases.md`; the dangerous pairs in CLAUDE.md §5) and conflicts (§9a). Ownership per Schemas "Ownership". Personal boundary always.
+1. Run the CLAUDE.md §11 client-scoped read path: roster row → `Deliverables.md` (Health, Scope, Contract, Trajectory) → `/Companies/[Client].md` + relevant `/People/` → the client's `/Tasks.md` section → the 2–3 newest meeting notes.
+2. Resolve aliases (`System/Aliases.md`; the dangerous pairs in CLAUDE.md §5) and conflicts (CLAUDE.md §9a). Ownership per Schemas "Ownership". Personal boundary always.
 3. Widen only on need: one Slack channel by `channel_id` (Surfaces.md); the client's newest Telegram read (the last sync's dump, a fresh read-only `.scripts/telegram_read.sh --since <ISO>` run if that dump is too old, or a Desktop export, when Surfaces "Telegram chats" is set up — say its time) when the ask turns on what the client last said; calendar via connector. The recorder only when you ask (the sync owns the sweep). External read tools (for example an X/Twitter API) only when asked or genuinely needed.
 
 **The failure mode is ceremony, not blindness** — don't re-read the world for a small ask, and don't fan out.
 
 ## 2. Task state while executing
 
-- **Find the task first** — dedup per CLAUDE.md §3 against `/Tasks.md` and the archive (30 days). Match → work under it. No match + self-owned → create it (`[ ]`, `📅` today, a verb-first title, one priority level) before starting; it reaches the secondary task app per §7.
-- **On start:** `[/]`, roll `📅` to today. **Progress:** rewrite bullet 1 in place with the state and the next move (the context contract allows two bullets; a dated third bullet is a validator warning). Never a backtick: that channel is yours. **Blocked:** `[/]` → `[>]` + `#waiting`, and bullet 1 names who holds it.
-- **Done:** `[x]` only on your explicit word or a confirmed delivery event. **Producing a draft is not done** — the task stays `[/]` until you ship it or say shipped.
-- **Validate every write:** `python3 .scripts/validate_tasks.py`; errors fixed or logged `protocol-incomplete`; warnings dispositioned. Then the "Tasks written/changed this run" chat summary.
+- Match the existing action or commitment first. Look back 30 days in the archive for duplicates. Apply [[System/Task rules]] before creating a personal task.
+- Use `[/]` only for work actually started. Preserve the planned date and origin. When blocked use `[>]`, `#waiting`, owner and a dated next check under Waiting.
+- Match completion to the agreed scope. Drafting can finish a writing task while delivery remains unconfirmed. Preserve separate evidence of sending, approval and publication.
+- Validate the board and audit task state after every change.
 
 ## 3. Work products — `/[Client]/Drafts/`
 
-Canonical home (§13); created on first need; agency-internal → `/[Agency internal]/Drafts/`.
+Use the client Drafts folder for reviewable work. Create it only when needed. Keep internal work in the internal account folder.
 
 - **One file per work product**, `[What it is], [Mon D].md`, line 1 `[[Client]]`.
 - **Chat-first for small things.** A Slack/Telegram/email draft lives in chat — plain text, no code blocks or inline backticks (you copy-paste it into Slack). It gets a file only if it must survive the session or you ask.
@@ -33,7 +33,7 @@ Canonical home (§13); created on first need; agency-internal → `/[Agency inte
 - **Client- and team-facing drafts are your voice, not report voice.** A style rule you set for Claude's own replies (a simplified-English rule, say) never governs a draft in your or the client's voice. Ground truth: the voice notes in `System/Templates.md` "Messages — team block" and "Messages — client block", and your own real messages.
 - Shared/visible artifacts (whiteboards, canvases, client docs): factual tone, observations only, ✅/❌/📝 tags — interpretation stays internal.
 - Bold one key phrase per unit. Never bare `M/D` dates. Files store absolute `YYYY-MM-DD`.
-- Run every draft through the AI-tells list (Templates "The Brief", "Cut on sight") before presenting.
+- Use clear language and specific next steps. Follow [[System/Reporting]] for communication drafts.
 
 **Length — the first draft is the short one.** In real use, drafts were cut again and again, often twice on one piece ("half the size", "just five"). You ask for more when you want more.
 
@@ -53,7 +53,7 @@ Canonical home (§13); created on first need; agency-internal → `/[Agency inte
 
 ## 5. The send gate (must-follow)
 
-**Drafting is free; sending is gated.** Never send a Slack / Telegram / email / team task-tool comment / calendar change, and never publish or post, without your explicit go **on that specific item, in chat, this session**.
+**Prepare drafts for review.** Never send a Slack / Telegram / email / team task-tool comment / calendar change, and never publish or post, without your explicit go **on that specific item, in chat, this session**.
 
 - The go names the item ("send it", "post that"). A broad "handle it" authorizes the *work*, never the *send*.
 - **One go = one send** — never generalizes to the next message or session.
@@ -83,12 +83,12 @@ Canonical home (§13); created on first need; agency-internal → `/[Agency inte
 
 ## 7. Close-out — every execution run that writes
 
-Same rails as any writing run:
+Follow the writer, audit and receipt procedure in [[System/Sync]].
 
-- Task direct-writes + the "Tasks written/changed this run" chat summary.
-- **Secondary task app:** when `System/Task app.md` says `status: on`, every task this run creates also goes to the app in the same run (label, priority, due, description), and its ID joins the module's ID map (`System/Task app map.md`); a bullet-1 rewrite adds a dated entry to the app description; a task this run closes is completed there too. Name the count in the Log entry.
-- Entity / Deliverables changes direct-written with the "Changed this run" list (CLAUDE.md §6); wiki-link validation.
-- A non-sweep `/System/Log.md` entry (≤ 6 lines, `last_run_ts` unmoved) + one run-commit + write-claim check.
+- Record task updates, new evidence and any still-open obligations.
+- Reconcile and verify the optional [[System/Task app]] when enabled.
+- Update relevant client records and regenerate changed views. Check all links.
+- Add a short non-sweep Log entry. Leave source positions and report receipts intact.
 
 Chat-only asks skip all of it. Intelligence noticed in passing → say it in chat for the next sync's `💡` pass.
 

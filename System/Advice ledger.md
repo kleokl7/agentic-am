@@ -1,6 +1,6 @@
 # Advice ledger
 
-One row per idea, coaching note, upsell, nudge or call-out ever offered in a Brief or weekly digest (spec → `System/Intelligence.md`). **The dedup + follow-through store: check before writing any 💡 line; update on every response from you and at every done-sweep that closes a linked task.** States: `open` → `taken` / `declined` / `expired` / `superseded` (a `closed <date>` state marks an account archived under the row). Open >14 days → expired on the next weekly. Append-only ids — never renumber, never reuse.
+One row per idea, coaching note, upsell, nudge or call-out ever offered in a Brief or weekly digest (spec → `System/Intelligence.md`). **The dedup + follow-through store: check before writing any 💡 line; update on every response from you and at every done-sweep that closes a linked task.** States: `open` → `taken` / `declined` / `expired` / `superseded` (a `closed <date>` state marks an account archived under the row). Review open ideas at 14 days. Expire stale ones or record `Updated YYYY-MM-DD` with a material change. Append-only ids — never renumber, never reuse.
 
 **Live rows only.** This table keeps every `open` row, every `declined` row (a decline blocks a re-offer for good) and every row offered in the last 30 days. The Friday pass moves the rest to `/Archive/Advice ledger archive.md`, same columns, ids unchanged; grep that file by client before an old idea is offered again. The next id is the highest id in either file plus one.
 

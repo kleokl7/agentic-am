@@ -1,6 +1,6 @@
 # Intelligence — the judgment layer of the sync
 
-v2 · load on every sync with `System/Watchboard.md`, `System/Templates.md`, `System/Advice ledger.md`
+v2 · load on every sync with `System/Watchboard.md`, `System/Reporting.md`, `System/Advice ledger.md`
 
 The Watchboard keeps the sync **honest** (nothing slips silently). This file makes it **useful**: fourteen lenses that capture what an account manager actually wants from a brief — *"100% focus on intelligence rather than just a different place to list tasks."* Alarms detect state; lenses produce judgment. Output: **💡 lines in the Brief, max 2 per sync**, fuller sections in the weekly digest, every line deduped against the ledger.
 
@@ -32,7 +32,7 @@ The Watchboard keeps the sync **honest** (nothing slips silently). This file mak
 ```
 
 - **Max 2 per sync**, ranked by leverage, not recency; a line that can only run today outranks one that keeps. One per client unless something exceptional fires twice.
-- **Plain words, 280 characters or fewer** (Templates "The Brief"): name the place (`the client group`, `the weekly call`), not the message number or the timecode. Those stay on the linked task and in the ledger row.
+- **Plain words, 280 characters or fewer** (Reporting "The Brief"): name the place (`the client group`, `the weekly call`), not the message number or the timecode. Those stay on the linked task and in the ledger row.
 - Lens tags: `idea` `unblock` `coach` `upsell` `free-value` `flag` `spend` `ping` `prep` `win` `quality` `renewal` `push`.
 - **`*(#N)*` = the advice-ledger row id, mandatory.** A line without a ledger row does not exist; lint fails it.
 - A 💡 that implies an action also becomes a task carrying `(#N)` in bullet 1.
@@ -59,7 +59,7 @@ One row per idea, coaching note, upsell, nudge or call-out ever offered: id · d
 
 **Renewal runway (L14):** days-to-contract-end per active client every sync: ≤ 60d the runway opens (the weekly builds the value log) · ≤ 30d a 💡 line · ≤ 14d it is a C1 alarm anyway. Read the date from `## Trajectory` → `Through`, then `## Contract & terms` (`term_end:`), then the SOW note. Store `term_end: YYYY-MM-DD` explicitly: on its first real run this lens was blind because every end date lived in prose. Unresolvable from all three → `unverifiable` in the coverage line, never "no renewal due".
 
-**Soft signals (L6):** per-client agents return reply-latency and attendance anomalies raw (fanout prompt); the main thread judges.
+**Soft signals (L6):** readers return reply-latency and attendance anomalies raw; the main thread judges.
 
 ## Industry watch (feeds L1)
 

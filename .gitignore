@@ -38,3 +38,6 @@ __pycache__/
 *.pyc
 # rotate.py writes beside the file, then swaps it in
 *.rotate-tmp
+
+# Short-lived writer lock and recovery copies
+System/State/.work/

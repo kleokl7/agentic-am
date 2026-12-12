@@ -5,9 +5,9 @@ writes one dump per chat plus manifest.json to an out folder outside the vault, 
 lists active group chats that are not in the registry (discovery). Never starts a
 login, never sends, never marks anything read.
 
-Run through the wrapper: .scripts/telegram_read.sh [--since ISO] [--days N] [--out DIR]
+Run through the wrapper: .scripts/telegram_read.sh [--windows PLAN] [--since ISO] [--days N] [--out DIR]
 Exit codes: 0 ok · 2 session not authorized (log in again) · 3 registry missing ·
-4 not configured (no chat rows with a numeric chat_id, no session folder, or no Telethon).
+5 partial read · 4 not configured (no chat rows with a numeric chat_id, no session folder, or no Telethon).
 
 Setup (once, outside the sync):
 1. Get an API id + hash for your account at my.telegram.org.
@@ -36,7 +36,6 @@ SESSION_DIR = os.environ.get("TELEGRAM_SESSION_DIR", "")
 # Session file name without `.session`.
 SESSION_NAME = os.environ.get("TELEGRAM_SESSION_NAME", "sync")
 DEFAULT_OUT = Path.home() / ".cache" / "agentic-am-telegram"
-CAP = 2000  # messages per chat per run
 # ---------------------------------------------------------------------------------
 
 VAULT = Path(__file__).resolve().parent.parent
@@ -97,23 +96,34 @@ def sender_name(s, sid):
     return (full or getattr(s, "title", None) or str(sid)) + handle
 
 
-def dump_chat(client, entity, since):
+def dump_chat(client, entity, since, until=None, attachments=None):
     names, rows = {}, []
-    for m in client.iter_messages(entity, limit=CAP):
+    for m in client.iter_messages(entity, limit=None):
         if m.date < since:
             break
+        if until and m.date > until:
+            continue
         sid = m.sender_id
         if sid not in names:
             names[sid] = sender_name(m.sender, sid)
         text = (m.message or "").replace("\n", " / ")
         if m.media:
+            if (
+                attachments is not None
+                and type(m.media).__name__ != "MessageMediaWebPage"
+            ):
+                attachments.append(m.id)
             text = f"[{type(m.media).__name__}] {text}".strip()
         reply = topic = ""
         if m.reply_to and getattr(m.reply_to, "reply_to_msg_id", None):
             reply = f" ↩#{m.reply_to.reply_to_msg_id}"
             if getattr(m.reply_to, "forum_topic", False):
                 topic = f" [topic {getattr(m.reply_to, 'reply_to_top_id', None) or m.reply_to.reply_to_msg_id}]"
-        rows.append(f"#{m.id} {m.date.astimezone().strftime('%Y-%m-%d %H:%M')}{topic} {names[sid]}{reply}: {text}")
+        if getattr(m, "edit_date", None):
+            reply += f" edited={m.edit_date.isoformat()}"
+        rows.append(
+            f"#{m.id} {m.date.astimezone().strftime('%Y-%m-%d %H:%M')}{topic} {names[sid]}{reply}: {text}"
+        )
     rows.reverse()
     return rows
 
@@ -127,14 +137,20 @@ def not_configured(reason):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Read-only Telegram sweep of the chats registered in "
                                              "System/Surfaces.md \"Telegram chats\" (optional module).")
-    ap.add_argument("--since", help="ISO timestamp, e.g. 2026-06-24T09:00+02:00 (the sync's last_run_ts)")
+    ap.add_argument("--since", help="ISO timestamp, e.g. 2026-06-24T09:00+02:00 (a single read window)")
     ap.add_argument("--days", type=float, default=7, help="window when --since is absent")
     ap.add_argument("--out", help="output folder (default ~/.cache/agentic-am-telegram/<run time>)")
+    ap.add_argument("--windows", help="Read individual chat start times from a sync plan")
     args = ap.parse_args(argv)
+    windows = json.loads(Path(args.windows).read_text())["windows"] if args.windows else {}
 
     since = datetime.fromisoformat(args.since) if args.since else datetime.now(timezone.utc) - timedelta(days=args.days)
     if since.tzinfo is None:
         since = since.astimezone()
+    if args.windows and not any(k.startswith("telegram:") for k in windows):
+        return not_configured("no Telegram reads in the plan")
+    if windows:
+        since = min((datetime.fromisoformat(v) for k,v in windows.items() if k.startswith("telegram:")), default=since)
     registry = load_registry(SURFACES.read_text(encoding="utf-8")) if SURFACES.exists() else None
     if registry is None:
         print("REGISTRY MISSING: no `## Telegram chats` section in System/Surfaces.md")
@@ -152,8 +168,8 @@ def main(argv=None):
     except ImportError:
         return not_configured(f"Telethon is not installed for {sys.executable} (set TELEGRAM_PYTHON to the venv's python)")
 
-    out = Path(args.out) if args.out else DEFAULT_OUT / datetime.now().strftime("%Y-%m-%d-%H%M")
-    out.mkdir(parents=True, exist_ok=True)
+    out = Path(args.out) if args.out else DEFAULT_OUT / datetime.now().strftime("%Y-%m-%d-%H%M%S-%f")
+    out.mkdir(parents=True, exist_ok=False, mode=0o700)
     client = TelegramClient(str(session_dir / SESSION_NAME), int(api_id), api_hash)
     client.connect()
     try:
@@ -168,13 +184,27 @@ def main(argv=None):
                 continue  # known chat outside the book: no read, no discovery flag
             try:
                 entity = client.get_entity(r["chat_id"])
-                rows = dump_chat(client, entity, since)
+                key = "telegram:" + str(r["chat_id"])
+                start = datetime.fromisoformat(windows[key]) if windows else since
+                until = datetime.now(timezone.utc)
+                media = []
+                rows = dump_chat(client, entity, start, until, media)
+                entry.update(
+                    since=start.isoformat(),
+                    through=until.isoformat(),
+                    media_review=media,
+                )
                 slug = re.sub(r"[^A-Za-z0-9]+", "-", r["client"]).strip("-")
                 path = out / f"{slug}__{r['chat_id']}.txt"
-                path.write_text(f"# {r['client']} · {r['chat']} ({r['chat_id']}) · {len(rows)} msgs since {since.isoformat()}\n" + "\n".join(rows) + "\n", encoding="utf-8")
+                path.write_text(
+                    f"# {r['client']} · {r['chat']} ({r['chat_id']}) · {len(rows)} msgs since {start.isoformat()}\n"
+                    + "\n".join(rows)
+                    + "\n",
+                    encoding="utf-8",
+                )
                 entry.update(state="ok", messages=len(rows), file=str(path))
             except Exception as e:  # a failed read is never an empty read
-                entry.update(state="read-FAILED", reason=f"{type(e).__name__}: {e}")
+                entry.update(state="read-FAILED", reason=type(e).__name__)
             manifest["chats"].append(entry)
         for d in client.iter_dialogs():
             if d.id in known or not (d.is_group or d.is_channel) or not d.date or d.date < since:
@@ -189,7 +219,7 @@ def main(argv=None):
         status = f"✓ {c['messages']}" if c["state"] == "ok" else f"⊘ {c['state']} ({c.get('reason')})"
         print(f"{c['client']}\t{c['chat_id']}\t{status}")
     print(f"unregistered active chats: {len(manifest['unregistered'])} (see manifest.json)")
-    return 0
+    return 5 if any(r["state"] != "ok" for r in manifest["chats"]) else 0
 
 
 if __name__ == "__main__":

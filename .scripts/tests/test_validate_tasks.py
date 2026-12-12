@@ -53,6 +53,7 @@ class ValidateTasksTests(unittest.TestCase):
 ### Today
 
 - [ ] Open item 🔼 📅 2026-08-25
+    - Since Aug 24 — Assigned. Source: fixture
 """
         )
         self.assertEqual(completed.returncode, 0)
@@ -72,6 +73,7 @@ class ValidateTasksTests(unittest.TestCase):
 ### Today
 
 - [ ] Open item 🔼 📅 2026-08-25
+    - Since Aug 24 — Assigned. Source: fixture
 """
         )
         self.assertEqual(completed.returncode, 0)
@@ -99,6 +101,7 @@ class ValidateTasksTests(unittest.TestCase):
 ### Today
 
 - [ ] Send the spec 🔼 📅 2026-08-25
+    - Since Aug 24 — Assigned. Source: fixture
 """
         )
         self.assertEqual(completed.returncode, 0)
@@ -116,6 +119,7 @@ class ValidateTasksTests(unittest.TestCase):
 ### Today
 
 - [ ] Send the spec 🔼 📅 2026-08-25
+    - Since Aug 24 — Assigned. Source: fixture
 """
         )
         codes = {finding["code"] for finding in payload["errors"]}
@@ -137,6 +141,7 @@ class ValidateTasksTests(unittest.TestCase):
 ### Today
 
 - [ ] Send the spec 🔼 📅 2026-08-25
+    - Since Aug 24 — Assigned. Source: fixture
 """
         )
         codes = [finding["code"] for finding in payload["errors"]]
@@ -168,6 +173,7 @@ No outstanding tasks.
 ### Today
 
 - [ ] Send the spec 🔼 📅 2026-08-25
+    - Since Aug 24 — Assigned. Source: fixture
 
 ### Standup
 **Today · Tue, Aug 25**
@@ -185,10 +191,16 @@ No outstanding tasks.
 ### Today
 
 - [ ] Open item 🔼 📅 2026-08-25
+    - Since Aug 24 — Assigned. Source: fixture
 - [/] Active item 🔺 📅 2026-08-25
     - **Work is underway.** Source: test
+    - Since Aug 24 — Assigned. Source: fixture
+
+### Waiting
+
 - [>] Waiting item #waiting 🔼 📅 2026-08-25
     - **Owner: [[Morgan]].** Waiting on the final response. Source: test
+    - Since Aug 24 — Assigned. Source: fixture
 - [x] Finished item 🔽 📅 2026-08-25 ✅ 2026-08-25
     - **Confirmed delivered.** Source: test
 """
@@ -243,7 +255,8 @@ No outstanding tasks.
 ### Backlog
 
 - [/] BD dashboard #deliverable 🔼
-    - **Owner: [[Riley]].** Building the first view. Source: test
+    - **Owner: [[Riley]].** Building the first view. Review: 2026-08-31.
+    - Since Aug 24 — Assigned. Source: fixture
 """
         )
         checks = {finding["check"] for finding in payload["warnings"] + payload["errors"]}

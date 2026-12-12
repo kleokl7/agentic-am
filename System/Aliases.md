@@ -1,6 +1,6 @@
 # Aliases — canonical name resolution
 
-The full alias table, kept out of `System/CLAUDE.md` §5 to cut the per-session load. **Load on:** any Ingest, any entity write, `process meeting notes` and execution orient (`System/Execution.md` §1). CLAUDE.md §5 keeps only the pairs that have caused real damage. Add rows here as new spellings appear; propose a §5 promotion only when a mis-resolution costs something.
+Use this table while processing captures, introducing a person or company and preparing client work. Resolve names against the original evidence. Record ambiguous spellings here after confirmation.
 
 **Rules:** resolve at mention time; raw transcripts keep their spelling; never fabricate a `[[link]]` — every target here must exist in `/People/` or `/Companies/`, otherwise the target is plain text; one person or client, one page.
 

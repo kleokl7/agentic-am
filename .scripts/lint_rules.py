@@ -386,3 +386,9 @@ def brief_long_lines(brief_lines, cap):
         if len(body) > cap:
             out.append(f"`Tasks.md` — Brief line is {len(body)} chars (cap {cap}): {body[:60]}…")
     return out
+
+
+def inbox_items(text):
+    """A processed capture includes its indented notes. Independent items start at column zero."""
+    return [line for line in text.splitlines() if line.strip() and
+            not line.startswith(('#', '>', ' ', '\t')) and "✅ ADDED" not in line]

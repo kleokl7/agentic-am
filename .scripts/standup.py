@@ -2,7 +2,7 @@
 """Standup sources: content-calendar cards and pipeline report links for one date.
 
 OPTIONAL module. Read-only. Prints JSON that the sync turns into each client's
-`### Standup` block (CLAUDE.md §7a, Templates "The Standup"). The registry is the
+`### Standup` block (CLAUDE.md §7a, Reporting "The Standup"). The registry is the
 `## Standup sources` section of System/Surfaces.md: the board URL, the token file,
 and one row per calendar project or pipeline (Kind `calendar`, or `newsroom` /
 `pipeline` for an automated daily report that writes a last-ping state file).
@@ -59,7 +59,7 @@ TIMEOUT_SECONDS = 60
 NEARBY_DAYS = 14
 KINDS = ("calendar", "newsroom", "pipeline")   # `pipeline` reads like `newsroom`
 
-# Card type -> the standup's scope label (Templates "The Standup").
+# Card type -> the standup's scope label (Reporting "The Standup").
 TYPE_LABELS = {
     "post": "Social",
     "announcement": "Social",

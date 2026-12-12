@@ -6,7 +6,7 @@ them itself, and the lint step adds the judgment-only checks on top. Determinist
 every section emits `0 offenders` or an offender list — no soft assertions.
 Lint never edits any other file.
 
-Usage: python3 .scripts/lint.py [--date YYYY-MM-DD] [--write]
+Usage: python3 .scripts/lint.py [--date YYYY-MM-DD] [--write | --output PATH]
   --date runs the date-based checks as of that day (the shipped scaffold is frozen at
   2026-06-24: `--date 2026-06-24`). Git and file-age checks still use the real clock.
   --write puts the sections in /System/Vault hygiene.md under a `last_lint:` line and
@@ -19,7 +19,7 @@ staleness, the secondary task app's pull age (only when System/Task app.md says
 `status: on`), unswept [x], overdue tasks (raw list for triage), rotation-overdue,
 file size, roster completeness + threshold cells, frontmatter value catalogues,
 run-commit presence, relative-time phrases, stale dated facts, trajectory stale,
-delivery-log gap, Log order, unlogged runs, write-claim mismatch (paired by
+exact delivery evidence, Log order, unlogged runs, write-claim mismatch (paired by
 timestamp), timestamp drift, dead local paths, archived clients left at the vault
 root, Watchboard tuning staleness, state-cell bloat, the Index contract (open items
 only), un-triaged surfaces older than 14 days, trial rule files past their review
@@ -34,6 +34,8 @@ import argparse
 import datetime
 import glob
 import io
+from pathlib import Path
+import workflow
 import os
 import re
 import subprocess
@@ -45,7 +47,7 @@ import sys
 PRIVATE_PATHS = ("Private/", "Quick note.md")
 # The internal account: its roster name (System/ClientRoster.md) → its Tasks.md
 # heading. It takes no client folder, Deliverables.md or Spend block.
-INTERNAL_ACCOUNTS = {"Agency internal": "[Agency internal]"}
+INTERNAL_ACCOUNTS = {workflow.INTERNAL.strip("[]"): workflow.INTERNAL}
 # Local folders the rules name that are offline by record: dead-path lint lists
 # them as info, not as offenders. Example: ("~/Documents/old-team-brain",).
 KNOWN_OFFLINE_PATHS = ()
@@ -62,7 +64,6 @@ BRIEF_MAX_LINES = 15
 BRIEF_MAX_CARDS = 2
 BRIEF_MAX_LINE_CHARS = 280
 HYGIENE = "System/Vault hygiene.md"
-WINDOW_DAYS = 45          # delivery-log gap trailing window
 # -------------------------------------------------------------------------------
 
 VAULT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -224,7 +225,12 @@ def main(argv=None):
     parser.add_argument("--date", help="run the date-based checks as of YYYY-MM-DD (default: today)")
     parser.add_argument("--write", action="store_true",
                         help="replace /System/Vault hygiene.md with the sections and print one summary line")
+    parser.add_argument("--output", type=Path, help="write a private review draft outside the vault")
     args = parser.parse_args(argv)
+    if args.output:
+        args.output = args.output.resolve()
+        if args.write or args.output.is_relative_to(Path(VAULT)):
+            parser.error("--output requires an external path and cannot be used with --write")
     if args.date:
         try:
             TODAY = datetime.date.fromisoformat(args.date)
@@ -233,7 +239,7 @@ def main(argv=None):
             return 2
     os.chdir(VAULT)
     real_stdout = sys.stdout
-    if args.write:
+    if args.write or args.output:
         sys.stdout = io.StringIO()   # every emit() below lands in the buffer, then in the file
     try:
         return _run(args, real_stdout)
@@ -312,11 +318,20 @@ def _run(args, real_stdout):
                 stale_ver.append(f"`{f}` — unparseable last_verified: {lv}")
 
     emit("Frontmatter drift (`last_updated` older than newest Timeline entry)", drift)
+    owners = {r["owner"].lower() for r in workflow.load("commitments").values() if r["status"] in workflow.OPEN}
+    stale_ver.sort(key=lambda line: (not any(owner in line.lower() for owner in owners), line))
     emit("Stale verification (`last_verified` > 90 days, entities linked to on-book clients)", stale_ver)
 
     # ---- 3. broken wiki-links --------------------------------------------------------
     targets = set()
-    for path in glob.glob("**/*.md", recursive=True):
+    def allowed_markdown():
+        for root, dirs, files in os.walk("."):
+            dirs[:] = [d for d in dirs if not is_private(os.path.relpath(os.path.join(root, d)) + "/")
+                       and not d.startswith(".")]
+            for name in files:
+                if name.endswith(".md"):
+                    yield os.path.relpath(os.path.join(root, name))
+    for path in allowed_markdown():
         if is_private(path):
             continue
         targets.add(os.path.splitext(os.path.basename(path))[0].lower())
@@ -332,7 +347,7 @@ def _run(args, real_stdout):
     broken = []
     for f in scan:
         for link in re.findall(r"\[\[([^\]\[]+?)\]\]", read(f)):
-            name = link.split("|")[0].split("#")[0].strip()
+            name = link.split("|")[0].split("#")[0].rstrip("\\").strip()
             if name and name.lower() not in targets:
                 broken.append(f"`{f}` → `[[{name}]]` — no matching file/alias")
     emit("Broken wiki-links (scope: People, Companies, Tasks.md, System/Index.md, Deliverables)",
@@ -370,11 +385,7 @@ def _run(args, real_stdout):
     inbox_off = []
     if os.path.exists("Inbox.md"):
         text = re.sub(r"<!--.*?-->", "", read("Inbox.md"), flags=re.S)
-        body = [l for l in text.splitlines()
-                if l.strip() and not l.startswith("#") and not l.startswith(">")
-                and "✅ ADDED" not in l]
-        # The intro paragraph under the H1 is not capture; only bullets count.
-        body = [l for l in body if l.lstrip().startswith(("-", "*", "+"))]
+        body = [line for line in lint_rules.inbox_items(text) if line.startswith(("-", "*", "+"))]
         if body:
             age_h = (NOW.timestamp() - os.path.getmtime("Inbox.md")) / 3600
             state = f"{len(body)} unprocessed lines, file untouched {age_h:.0f}h"
@@ -571,51 +582,30 @@ def _run(args, real_stdout):
         traj_off = lint_rules.trajectory_offenders(traj, TODAY)
     emit("Trajectory stale (message-scoped client: no `## Trajectory`, or `as-of` > 30 days)", traj_off)
 
-    # ---- 17. delivery-log gap --------------------------------------------------------------
-    cut = (TODAY - datetime.timedelta(days=WINDOW_DAYS)).isoformat()
-    archive_done = {}
-    if os.path.exists("Archive/Tasks Archive.md"):
-        client = None
-        for ln in read("Archive/Tasks Archive.md").splitlines():
-            h = re.match(r"^#\s+(.+?)\s*$", ln)
-            if h:
-                client = h.group(1).strip()
-            m = re.match(r"^-\s*\[x\]\s*(.+?)\s*✅\s*(\d{4}-\d{2}-\d{2})", ln)
-            # An own task (ask, chase, confirm, …) is never a delivery and owes no row.
-            if m and client and m.group(2) >= cut and not lint_rules.is_own_task(m.group(1)):
-                archive_done.setdefault(client, []).append((m.group(2), m.group(1)))
-
-    deliv_dates = {}
-    for f in sorted(glob.glob("*/Deliverables/Deliverables.md")):
-        name = f.split("/")[0]
-        t = read(f)
-        m = re.search(r"^##\s+Delivery log\s*$", t, re.M)
-        if not m:
+    # An unrelated entry within a few days cannot establish a specific delivery.
+    events = workflow.load("occurrences")
+    identities = workflow.load("tasks")
+    gap = workflow.check_occurrences(events, identities, workflow.previous("occurrences") or [])
+    logs = {}
+    for event in events:
+        if event.get("type") != "delivery" or event.get("status") not in {"sent", "published", "approved"}:
             continue
-        sec = t[m.end():]
-        nxt = re.search(r"^##\s+", sec, re.M)
-        if nxt:
-            sec = sec[:nxt.start()]
-        deliv_dates[name] = set(re.findall(r"\d{4}-\d{2}-\d{2}", sec))
-
-    gap = []
-    for client, items in sorted(archive_done.items()):
-        if client not in deliv_dates:
-            continue  # no Deliverables.md (the internal account) — not a gap
-        logged = deliv_dates[client]
-        near = []
-        for d, title in items:
-            dd = datetime.date.fromisoformat(d)
-            window = {(dd + datetime.timedelta(days=k)).isoformat() for k in range(-3, 4)}
-            if not (window & logged):
-                near.append((d, title))
-        if len(items) >= 3 and not logged:
-            gap.append(f"**{client}** — {len(items)} Done in {WINDOW_DAYS}d, Delivery log EMPTY → backfill")
-        for d, title in near[:5]:
-            gap.append(f"(triage) **{client}** — Done {d} `{title[:70]}` has no Delivery log row within ±3d")
-    emit(f"Delivery-log gap (archived Done vs Delivery log, trailing {WINDOW_DAYS}d)",
-         gap,
-         note="Deliveries get a row at sweep time (§4). Internal admin does not — Claude judges each triage line.")
+        client = identities.get(event.get("task"), {}).get("client")
+        if not client or is_internal(client):
+            continue
+        if client not in clients:
+            if client not in archived_clients:
+                gap.append(f"Unknown client for {event['task']}")
+            continue
+        if client not in logs:
+            text = read_or_empty(f"{client}/Deliverables/Deliverables.md")
+            logs[client] = [line for _, _, line in blocks(text, ["Delivery log"])]
+        key = re.compile(r"(?<![\w-])" + re.escape(event["task"]) + r"(?![\w-])")
+        if not any(key.search(line) and event["date"] in line for line in logs[client]):
+            gap.append(f"{client} needs proof linked to {event['task']} on {event['date']}")
+    emit("Exact delivery evidence by occurrence", gap)
+    emit("Open commitments", workflow.check_loops(workflow.load("commitments"),
+                                                   workflow.previous("commitments") or {}, identities))
 
     # ---- 18. System/Log.md newest-first order -----------------------------------------------
     log_order = []
@@ -624,12 +614,11 @@ def _run(args, real_stdout):
         (d1, t1), (d2, t2) = stamps[i], stamps[i + 1]
         if d1 < d2 or (d1 == d2 and t1 and t2 and t1 < t2):
             log_order.append(f"`System/Log.md` — entry {d1} {t1} sits above newer entry {d2} {t2}")
-    emit("System/Log.md order (newest-first violated — corrupts every later `last_run_ts`)", log_order)
+    emit("System/Log.md order (newest entry first)", log_order)
 
     # ---- 19. unlogged runs + 20. write-claim mismatch (paired by timestamp) ------------------
     # One commit per run. The top entry pairs with the `run:` commit whose subject carries
-    # the same `YYYY-MM-DD HH:MM` (the shell-clock rule makes them identical), falling
-    # back to the nearest `run:` commit within 5 minutes of the header. A vault with no
+    # the same `YYYY-MM-DD HH:MM`. A vault with no
     # `run:` commits yet (a fresh clone) has nothing to pair.
     unlogged, claim = [], []
     try:
@@ -637,12 +626,11 @@ def _run(args, real_stdout):
             ["git", "log", "--since=45.days", "--format=%H\t%cs\t%ai\t%s"],
             capture_output=True, text=True, check=True).stdout.strip().splitlines()
         archived = "".join(read(f) for f in sorted(glob.glob("Archive/Log archive/*.md")))
-        logged_dates = set(re.findall(r"^##\s+\[(\d{4}-\d{2}-\d{2})", log_text + archived, re.M))
         commits = [l.split("\t", 3) for l in out if l.count("\t") >= 3]
         run_commits = [c for c in commits if c[3].startswith("run:")]
         for h, cdate, adate, subj in run_commits:
-            if cdate not in logged_dates:
-                unlogged.append(f"commit `{h[:8]}` {cdate} `{subj[:60]}` — no `/System/Log.md` entry for that date")
+            if f"## [{subj[-16:]}]" not in log_text + archived:
+                unlogged.append(f"commit `{h[:8]}` {cdate} `{subj[:60]}` — no `/System/Log.md` entry for that timestamp")
 
         top = re.search(r"^##\s+\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2})[^\]]*\](.*?)(?=^##\s+\[|\Z)",
                         log_text, re.M | re.S)
@@ -650,26 +638,18 @@ def _run(args, real_stdout):
             stamp = top.group(1)
             w = re.search(r"^\s*[-*]?\s*\*{0,2}writes\*{0,2}\s*(?:\([^)]*\))?\s*:\s*(.+)$", top.group(2), re.M | re.I)
             paired = [c for c in run_commits if c[3].rstrip().endswith(stamp)]
-            if not paired:
-                want = datetime.datetime.fromisoformat(stamp.replace(" ", "T"))
-                near = []
-                for c in run_commits:
-                    at = datetime.datetime.fromisoformat(c[2][:19])
-                    if abs((at - want).total_seconds()) <= 300:
-                        near.append(c)
-                paired = near[:1]
             if not w:
                 claim.append(f"(info) top Log entry [{stamp}] has no `Writes:` list — every entry carries one")
             elif not paired:
-                claim.append(f"top Log entry [{stamp}] has no `run:` commit within 5 minutes of its header → run-commit missing or timestamp drift")
-            elif "none" not in w.group(1).strip().lower()[:6]:
+                claim.append(f"top Log entry [{stamp}] has no `run:` commit matching its header → run-commit missing or timestamp drift")
+            else:
                 head = paired[0][0]
-                files = [f for f in subprocess.run(
+                files = subprocess.run(
                     ["git", "show", "--name-only", "--format=", "-z", head],
-                    capture_output=True, text=True, check=True).stdout.split("\0") if f.strip()]
-                for path in re.findall(r"`([^`]+\.(?:md|css|json|py|html))`", w.group(1)):
-                    if not any(path.strip("/") in f for f in files):
-                        claim.append(f"write-claim mismatch — `{path}` claimed in Log [{stamp}] but absent from commit `{head[:8]}`")
+                    capture_output=True, text=True, check=True).stdout.split("\0")
+                claims = set(re.findall(r"\x60([^\x60]+)\x60", w.group(1)))
+                for path in sorted(set(filter(None, files)) ^ claims):
+                    claim.append(f"Log [{stamp}] and commit {head[:8]} disagree about {path}")
     except Exception as e:  # noqa: BLE001
         unlogged.append(f"git unavailable: {e}")
     emit("Unlogged runs (git `run:` commit with no /System/Log.md entry)", unlogged)
@@ -789,7 +769,11 @@ def _run(args, real_stdout):
             else:
                 brief_off.append(f"`Tasks.md` — \U0001f4a1 line with no ledger id `*(#N)*`: {c.strip()[:70]}…")
         brief_off += lint_rules.brief_long_lines(brief_lines[1:], BRIEF_MAX_LINE_CHARS)
-        if not re.search(r"checked \d+ of \d+", brief_lines[-1], re.I):
+        saved = workflow.load("checkpoint").get("coverage")
+        if saved and saved["day"] in brief_lines[0] and "No full sync" not in brief_lines[-1]:
+            if saved["summary"] not in brief_lines[-1]:
+                brief_off.append("Coverage differs from the saved checks.")
+        if not re.search(r"checked \d+ of \d+", brief_lines[-1], re.I) and "No full sync" not in brief_lines[-1]:
             brief_off.append("`Tasks.md` — the Brief's last line is not the coverage line (`Checked N of M clients, …`)")
     emit(f"Brief contract (≤ {BRIEF_MAX_LINES} lines of ≤ {BRIEF_MAX_LINE_CHARS} chars · ≤ {BRIEF_MAX_CARDS} \U0001f4a1 with ledger ids · "
          f"coverage line last)", brief_off)
@@ -810,7 +794,8 @@ def _run(args, real_stdout):
                               ltext, re.M):
             cell = lm.group(4).strip().strip("*").strip()
             state = cell.split()[0].lower().rstrip(":,;.") if cell else ""
-            rows[int(lm.group(1))] = (lm.group(2), state)
+            update = re.search(r"Updated (\d{4}-\d{2}-\d{2})", lm.group(0))
+            rows[int(lm.group(1))] = (update[1] if update else lm.group(2), state)
             client = lm.group(3).strip("*").strip()
             if len(lm.group(0)) > 200:
                 intel_off.append(f"`{ledger}` — row #{lm.group(1)} is {len(lm.group(0))} chars (cap 200) → "
@@ -820,7 +805,7 @@ def _run(args, real_stdout):
         for rid, (offered, state) in rows.items():
             if state == "open":
                 age = (TODAY - datetime.date.fromisoformat(offered)).days
-                if age > 14:
+                if age >= 14:
                     intel_off.append(f"`{ledger}` — row #{rid} open {age} days (offered {offered}); "
                                      f"expire it on the next weekly or act on it")
         for cid in card_ids:
@@ -830,13 +815,17 @@ def _run(args, real_stdout):
 
     print("---\n*Mechanical lint by `.scripts/lint.py` — judgment checks (delivery-log lag, "
           "health early-warning, transcript gates, Index canonical-home audit) run separately by Claude.*")
-    if args.write:
+    if args.write or args.output:
         body = sys.stdout.getvalue()
-        with open(HYGIENE, "w", encoding="utf-8") as fh:
+        with open(args.output or HYGIENE, "w", encoding="utf-8") as fh:
             fh.write(f"last_lint: {NOW.strftime('%Y-%m-%d %H:%M')}\n\n{body}")
+            fh.write("\n## Judgment checks\n\n")
+            for name in ("Delivery evidence", "Health and blockers", "Stale tasks", "Transcript ownership",
+                         "Index sources", "Channel discovery", "Unassigned requests", "Weekly review"):
+                fh.write("- " + name + " — pending\n")
         sections = body.count("\n## ") + body.startswith("## ")
         clean = body.count("0 offenders.")
-        print(f"lint: {sections} checks · {clean} clean · {sections - clean} with offenders → {HYGIENE}",
+        print(f"lint: {sections} checks · {clean} clean · {sections - clean} with offenders → {args.output or HYGIENE}",
               file=real_stdout)
     return 0
 

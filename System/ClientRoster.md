@@ -8,19 +8,19 @@ Canonical home for client **status**, **sweep tier**, **thresholds**, your **rol
 
 | Status | Sweep | Execution proposals | Typical roles |
 |---|---|---|---|
-| `active` | one full agent | yes, inside the role | PM · AM lead · support (someone else leads) · single deliverable |
-| `light` | the shared light agent: registered channel + new notes; escalates on any signal | none | parked · blocked-unsigned · no engagement |
+| `active` | full review of evidence and open obligations | yes, inside the role | PM · AM lead · support · single deliverable |
+| `light` | review registered channels, changes and obligations, escalate on a signal | none | parked · blocked · no engagement |
 | `archived` | none | none | listed below |
 
-**Role** is free text: what you do on the account. **Thresholds follow the role:** lead **3 / 5 / 2** · non-lead **7 / 10 / 3** · internal **off / 7 / off** (silence / blocker / reply, in days; `off` = the condition does not apply). Retier in the same edit as a role change. **Msgs** = message-scoped: you hold client-facing comms and get Client + Team blocks in the weekly digest. **Push** = client-brain repo push (optional module: `System/BrainSync.md`; registry in `System/Surfaces.md`). **Focus** = what the client is, the shape of the engagement and its folder. It holds no live state ("unanswered", "unsigned", "waiting on"): that goes stale here, and its home is `Deliverables.md` Trajectory.
+**Role** is free text: what you do on the account. **Thresholds follow the role:** lead **3 / 5 / 2** · non-lead **7 / 10 / 3** · internal **off / 7 / off** (silence / blocker / reply, in workdays; `off` = the condition does not apply). Retier in the same edit as a role change. **Msgs** = message-scoped: you hold client-facing comms and get Client + Team blocks in the weekly digest. **Push** = client-brain repo push (optional module: `System/BrainSync.md`; registry in `System/Surfaces.md`). **Focus** = what the client is, the shape of the engagement and its folder. It holds no live state ("unanswered", "unsigned", "waiting on"): that goes stale here, and its home is `Deliverables.md` Trajectory.
 
-**A narrowed role never narrows the sweep.** Support scope, a single deliverable, a parked arc all keep their agent; silence is bought with `red-accepted:` in Health, never by loosening the tier (`System/CLAUDE.md` §1).
+Keep coverage when a role narrows. A risk acceptance needs an owner, reason and expiry. Never change a threshold to hide a warning.
 
 ## Board rank — `Tasks.md` client order
 
 You set it; Claude never re-ranks silently. The accounts taking your active attention sit at the top. Slots are held when a client archives.
 
-1. [Agency internal] — always top. Your own projects that are not clients may take sections right after it, with no roster row or agent; the agency-internal agent carries their signal.
+1. [Agency internal] — always top. Your own projects that are not clients may take sections right after it, with no separate roster row. Include them in the internal review.
 2. Acme Protocol — AM lead
 3. Nova — support; Riley leads
 4. [Client C] — light (parked); keeps its section with `No outstanding tasks` until it signs or archives
@@ -48,11 +48,11 @@ A page for an account you touch but do not hold carries `book: other-am` in its 
 
 ## Team routing
 
-Senior tasking comes from [[Morgan]] (list your other senior stakeholders here). A senior naming you in an internal meeting or DM is a task, no role triage (Schemas "Ownership"). [[Riley]] co-leads Acme Protocol Mon–Thu, is off Fridays and leads Nova. Who covers which account during leave goes here, with the hand-back trigger. Detail → `/People/`.
+List leadership and coverage here. In this example Morgan is a senior lead, Riley leads Nova and covers Acme Protocol Monday through Thursday. A direct request needs an owner. A mention alone is context.
 
 ## Maintenance
 
-A new client, a status or role change, or a contact swap is **one edit across three places:** this table (row + board rank), `System/Surfaces.md` (channel, Telegram and client-brain repo rows) and, for a new client, the folder + `Deliverables.md`. Thresholds follow the role the client arrives at. A new arrival gets no agent until you say it is an account.
+A new client, a status or role change, or a contact swap is **one edit across three places:** this table (row + board rank), `System/Surfaces.md` (channel, Telegram and client-brain repo rows) and, for a new client, the folder + `Deliverables.md`. Thresholds follow the role the client arrives at. A new arrival stays outside the sweep until you say it is an account.
 
 - **A returning client is a restore, not a create:** check `/Archive/<Client>/` first and `git mv` the folder back. A create splits the account's history across two paths.
 - **An archive moves the folder too:** `git mv "<Client>" "Archive/<Client>"` in the same run, then repoint any path-style `[[<Client>/…]]` link. A root folder left behind keeps raising lint triage lines.

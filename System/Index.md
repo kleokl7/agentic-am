@@ -1,36 +1,36 @@
-# Index — cross-cutting dashboard
+# Work and follow-ups
 
-`last_refreshed: 2026-06-24` (example)
+last_refreshed: 2026-06-24
 
-**Computed, not authored.** Regenerated from the canonical homes in `System/CLAUDE.md` §13 on every sync (replace, never append). Every line wiki-links to where the fact lives; a fact here with no canonical home is a routing error → [[System/Vault hygiene|Vault hygiene]].
+## Focus for Wednesday, June 24
 
-**Open items only.** A line holds the state now, the next date and the link, never the story: table cells of 200 characters or fewer, bullets of 300 or fewer. A loop that closed (paid, signed, shipped, dropped) leaves at the next refresh; its canonical home keeps the record. A standing rule or a past event is not a flag. Lint enforces the three limits ("Index contract", `System/CLAUDE.md` §15).
+[[Tasks|Board]] · [[System/State/Open commitments|All commitments]] · [[System/State/Delivery review|Delivery evidence]] · [[System/State/Questions|Earlier questions]]
 
-> The rows below are a **fictional worked example** built from the Acme Protocol scaffold. The next sync replaces them.
+1. Confirm with Morgan that the signed contract covers the clipping spend · Acme Protocol
+2. Decide: run the launch AMA on Telegram or on X Spaces? · Acme Protocol
+3. Write the staking explainer article for launch week · Acme Protocol
 
-## Open invoices / payment loops
+## Deadlines and follow-ups
 
-| Loop | State | Owner | Canonical home |
-|---|---|---|---|
-| Acme Protocol — clipping campaign line | Not in the signed contract; with [[Morgan]] since 2026-06-16, to confirm before the first invoice | [[Morgan]] / you | [[Acme Protocol]] Deliverables — Spend |
+[[System/State/Open commitments|3 records due for review by 2026-06-24]]. Related questions are grouped here.
 
-## Active team handoffs
+- **Acme Protocol** · Send Dana the usage recap. (You) · deadline 2026-06-26
+- **Acme Protocol** · Publish the teaser thread. (Riley) · deadline 2026-06-30
 
-- [[Riley]] covers Acme Protocol Mon–Thu; you are sole lead on Fridays → [[Acme Protocol]] (roster row)
+## Waiting
 
-## Pending contracts / launches with deadlines
+- Get Dana's sign-off on the launch KOL list
 
-- Acme Protocol — launch 2026-08-27 inside the term (`term_end: 2026-08-31`), renewal unsigned → [[Acme Protocol]] Deliverables — Trajectory
+## Routine
 
-## Active feature flags / temp processes
+- Publish the Acme daily post
 
-None.
+## Client risk
 
-## Stale entities / coverage gaps
+Last relationship assessment and current open risks. A dash means no recorded flag.
 
-None.
-
-## Cross-client vendor / partner activations
-
-| Vendor | Where it touches | State |
-|---|---|---|
+| Account | Relationship | Delivery | Commercial | Communication |
+|---|---|---|---|---|
+| [[Acme Protocol/Deliverables/Deliverables\|Acme Protocol]] | 🟢 2026-06-24 | 🟡 | 🟡 | 🟡 |
+| [[Nova/Deliverables/Deliverables\|Nova]] | 🟢 2026-06-24 | — | — | — |
+| [Client C] | 🔴 2026-06-24 | — | — | — |

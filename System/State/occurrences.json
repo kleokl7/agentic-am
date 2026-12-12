@@ -1,0 +1,23 @@
+[
+  {
+    "task": "acme-post",
+    "date": "2026-06-23",
+    "type": "delivery",
+    "status": "published",
+    "source": "June 23 calendar card with public post link"
+  },
+  {
+    "task": "acme-banner",
+    "date": "2026-06-23",
+    "type": "delivery",
+    "status": "sent",
+    "source": "Acme client group, June 23"
+  },
+  {
+    "task": "acme-metrics",
+    "date": "2026-06-20",
+    "type": "delivery",
+    "status": "sent",
+    "source": "Acme Protocol weekly sync, June 20"
+  }
+]

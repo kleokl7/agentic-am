@@ -1,0 +1,126 @@
+{
+  "ops-capacity": {
+    "client": "[Agency internal]",
+    "title": "Send Morgan the July capacity numbers for your accounts",
+    "state": "open",
+    "date": "2026-06-26",
+    "priority": 3,
+    "labels": [
+      "ops"
+    ]
+  },
+  "acme-terms": {
+    "client": "Acme Protocol",
+    "title": "Confirm with Morgan that the signed contract covers the clipping spend",
+    "state": "open",
+    "date": "2026-06-24",
+    "priority": 2,
+    "labels": [
+      "acme"
+    ]
+  },
+  "acme-article": {
+    "client": "Acme Protocol",
+    "title": "Write the staking explainer article for launch week",
+    "state": "open",
+    "date": "2026-06-24",
+    "priority": 3,
+    "labels": [
+      "acme"
+    ]
+  },
+  "acme-ama": {
+    "client": "Acme Protocol",
+    "title": "Decide: run the launch AMA on Telegram or on X Spaces?",
+    "state": "open",
+    "date": "2026-06-24",
+    "priority": 3,
+    "labels": [
+      "acme"
+    ]
+  },
+  "acme-post": {
+    "client": "Acme Protocol",
+    "title": "Publish the Acme daily post",
+    "state": "open",
+    "date": "2026-06-24",
+    "priority": 2,
+    "labels": [
+      "acme"
+    ],
+    "rule": "every weekday"
+  },
+  "acme-recap": {
+    "client": "Acme Protocol",
+    "title": "Send Dana the weekly usage-metrics recap",
+    "state": "open",
+    "date": "2026-06-26",
+    "priority": 3,
+    "labels": [
+      "acme"
+    ]
+  },
+  "acme-list": {
+    "client": "Acme Protocol",
+    "title": "Get Dana's sign-off on the launch KOL list",
+    "state": "open",
+    "date": "2026-06-24",
+    "priority": 3,
+    "labels": [
+      "acme",
+      "waiting"
+    ]
+  },
+  "acme-budget": {
+    "client": "Acme Protocol",
+    "title": "Get Dana's answer on the July creator-post budget",
+    "state": "open",
+    "date": "2026-06-26",
+    "priority": 3,
+    "labels": [
+      "acme",
+      "waiting"
+    ]
+  },
+  "acme-teaser": {
+    "client": "Acme Protocol",
+    "title": "Launch-week teaser thread",
+    "state": "open",
+    "date": null,
+    "priority": 3,
+    "labels": [
+      "acme",
+      "deliverable"
+    ]
+  },
+  "nova-recap": {
+    "client": "Nova",
+    "title": "Confirm with Riley whether the AMA recap post is yours",
+    "state": "open",
+    "date": "2026-06-25",
+    "priority": 3,
+    "labels": [
+      "nova"
+    ]
+  },
+  "acme-banner": {
+    "client": "Acme Protocol",
+    "title": "Deliver the launch banner set to Dana",
+    "state": "completed",
+    "date": "2026-06-23",
+    "priority": 2,
+    "labels": [
+      "acme"
+    ]
+  },
+  "acme-metrics": {
+    "client": "Acme Protocol",
+    "title": "Send Dana the Q2 usage-metrics recap",
+    "state": "completed",
+    "date": "2026-06-20",
+    "priority": 2,
+    "labels": [
+      "acme"
+    ]
+  }
+}

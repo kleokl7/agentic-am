@@ -33,6 +33,8 @@ from pathlib import Path
 
 
 VAULT = Path(__file__).resolve().parent.parent
+# Optional shared task identity across two board sections, e.g. {"Brand": "Parent"}.
+CLIENT_ALIASES = {}
 ALLOWED_BUCKETS = {
     "Overdue",
     "Today",
@@ -40,11 +42,13 @@ ALLOWED_BUCKETS = {
     "This Week",
     "Coming Up",
     "Backlog",
+    "Waiting",
+    "Paused",
 }
 EMPTY_MARKER = "No outstanding tasks"
 # `## Brief` may head the Brief callout so it folds in Obsidian. Its lines are ignored.
 BRIEF_HEADING = "Brief"
-# `### Standup` heads a client's daily standup (CLAUDE.md §7a): the team's message for
+# `### Standup` heads a client's daily standup (Reporting.md): the team's message for
 # the day, not a bucket. Its lines are skipped; a checkbox inside it is an error.
 STANDUP_HEADING = "Standup"
 ALLOWED_STATUSES = {" ", "/", ">", "x"}
@@ -158,6 +162,8 @@ class Validator:
 
     def validate(self) -> Result:
         self._parse()
+        if not self.clients or (not self.tasks and not all(c["empty"] for c in self.clients.values())):
+            self.add("error", "structure", "EMPTY_BOARD", 1, "No recognizable task board.")
         for task in self.tasks:
             self._validate_task(task)
         self._validate_duplicates()
@@ -332,6 +338,8 @@ class Validator:
                     "Use a plain indented context bullet unless this is intentionally a subtask.",
                 )
 
+            if not nested and ANY_CHECKBOX_RE.match(line):
+                self.add("error", "structure", "UNPARSED_CHECKBOX", number, "Use a root-level - [ ] task with a title.")
             if current_task is not None:
                 current_task.body.append((number, line))
 
@@ -423,6 +431,53 @@ class Validator:
                 "Set the state to `[ ]` and record progress or the blocker in a context bullet.",
             )
 
+        body = "\n".join(line for _, line in task.body if not line.strip().startswith("- `"))
+        if task.open and not task.recurrence and not re.search(r"(?m)^ +-[ ]Since .+Source: .+", body):
+            self.add(
+                "warning",
+                "context_contract",
+                "ORIGIN_MISSING",
+                task.line,
+                "Add the original request, date and source.",
+            )
+        if task.recurrence:
+            if re.search(
+                r"\b(?:weekends?|sat(?:urday)?s?|sun(?:day)?s?)\b|every (?:\d+ )?days?\b|daily",
+                task.recurrence,
+                re.I,
+            ) or (task.dates.get("due") and task.dates["due"].weekday() >= 5):
+                self.add(
+                    "error", "recurrence", "WEEKEND_RECURRENCE", task.line, "Recurring work belongs on weekdays."
+                )
+            if task.open and "due" not in task.dates:
+                self.add(
+                    "warning", "recurrence", "NEXT_DATE_MISSING", task.line, "Set next weekday or move to Paused."
+                )
+        if task.bucket == "Paused" and (task.dates or task.recurrence):
+            self.add(
+                "error", "bucket", "PAUSED_SCHEDULE", task.line, "Remove the active schedule from paused work."
+            )
+        if task.status == "/" and task.dates.get("due", self.as_of) > self.as_of:
+            self.add("warning", "bucket", "FUTURE_ACTIVE", task.line, "Check whether work has actually started.")
+        if task.open and task.bucket != "Paused" and ("deliverable" in task.tags or "waiting" in task.tags):
+            if not re.search(r"Owner: (?:\[\[)?(?!TBD\b|Unknown\b)[A-Z][\w’-]+", body):
+                self.add(
+                    "warning", "waiting", "OWNER_MISSING", task.line, "Name the owner or the person finding one."
+                )
+            if "deliverable" in task.tags:
+                review = re.search(r"Review: (\d{4}-\d{2}-\d{2})", body)
+                try:
+                    dt.date.fromisoformat(review[1] if review else "")
+                except ValueError:
+                    self.add(
+                        "warning",
+                        "deliverable",
+                        "REVIEW_MISSING",
+                        task.line,
+                        "Give this tracker a real review date.",
+                    )
+            if "waiting" in task.tags and (task.status != ">" or "due" not in task.dates):
+                self.add("warning","waiting","WAITING_FOLLOWUP",task.line,"Use [>] and a dated follow-up.")
         if task.status == ">":
             if "waiting" not in task.tags:
                 self.add(
@@ -484,8 +539,8 @@ class Validator:
         """Check the context contract on a task's plain (non-backtick) context bullets.
 
         Backtick bullets are the user's input channel and are exempt from all three
-        checks. A task with no context bullets is fine; standing recurring work
-        routinely carries none.
+        checks. One-off tasks need an origin. Recurring tasks
+        can omit context.
         """
         bullets: list[tuple[int, str]] = []
         for number, line in task.body:
@@ -648,12 +703,12 @@ class Validator:
     def _expected_bucket(self, task: Task) -> str | None:
         if not task.open:
             return None
+        if task.bucket == "Paused":
+            return "Paused"
         if "deliverable" in task.tags:
             return "Backlog"
-        if task.status in {"/", ">"}:
-            return "Today"
-        if "waiting" in task.tags and task.status == " ":
-            return "Backlog"
+        if "waiting" in task.tags or task.status == ">":
+            return "Waiting"
 
         happens = task.dates.get("due") or task.dates.get("scheduled") or task.dates.get("start")
         if happens is None:
@@ -677,7 +732,7 @@ class Validator:
         open_tasks = [task for task in self.tasks if task.open]
         by_key: dict[tuple[str | None, str], list[Task]] = {}
         for task in open_tasks:
-            key = (task.client, normalized_title(task.text))
+            key = (CLIENT_ALIASES.get(task.client, task.client), normalized_title(task.text))
             if key[1]:
                 by_key.setdefault(key, []).append(task)
         seen_pairs: set[tuple[int, int]] = set()
